@@ -12,7 +12,9 @@ export const FEEDBACK_TRACE_TURNS = 5;
 
 const reportFields = {
   kind: AgentFeedbackKind,
-  subject: Schema.String.annotate({ description: "Tome tool name, `t3` command, or `general`." }),
+  subject: Schema.String.annotate({
+    description: "Tome tool name, `tomecode` command, or `general`.",
+  }),
   expected: FeedbackText,
   actual: FeedbackText,
   workaround: FeedbackText.annotate({ description: "What you did instead, or empty." }),
@@ -255,6 +257,7 @@ export const resolveT3ToolName = (name: string, toolNames: ReadonlyArray<string>
  */
 export const resolveFeedbackSubject = (value: string, toolNames: ReadonlyArray<string>) => {
   const subject = value.trim();
-  if (T3_CLI_COMMANDS.includes(subject)) return subject;
+  // Keep the upstream command list compatible with reports from older clients.
+  if (T3_CLI_COMMANDS.includes(subject.replace(/^tomecode(?= |$)/u, "t3"))) return subject;
   return resolveT3ToolName(subject, toolNames) ?? "general";
 };
