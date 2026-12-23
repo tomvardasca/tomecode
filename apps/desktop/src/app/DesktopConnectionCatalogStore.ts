@@ -23,6 +23,7 @@ import * as Base64 from "effect/encoding/Base64";
 import * as FileSystem from "effect/FileSystem";
 import * as Layer from "effect/Layer";
 import * as Option from "effect/Option";
+import * as Ref from "effect/Ref";
 import * as Path from "effect/Path";
 import * as Schema from "effect/Schema";
 
@@ -581,13 +582,16 @@ export const make = Effect.gen(function* () {
 });
 
 // Never write a connection credential to disk without OS-backed encryption.
-export const layer = Layer.sync(DesktopConnectionCatalogStore, () => {
-  let current = Option.none<string>();
-  return DesktopConnectionCatalogStore.of({
-    get: Effect.sync(() => current),
-    set: (catalog) => Effect.sync(() => {
-      current = Option.some(catalog);
-      return true;
-    }),
-  });
-});
+export const layer = Layer.effect(
+  DesktopConnectionCatalogStore,
+  Effect.gen(function* () {
+    const current = yield* Ref.make(Option.none<string>());
+    return DesktopConnectionCatalogStore.of({
+      get: Ref.get(current),
+      set: Effect.fn("DesktopConnectionCatalogStore.set")(function* (catalog: string) {
+        yield* Ref.set(current, Option.some(catalog));
+        return true;
+      }),
+    });
+  }),
+);

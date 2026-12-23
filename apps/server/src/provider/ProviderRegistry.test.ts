@@ -1453,7 +1453,7 @@ it.layer(
         checkedAt: "2026-10-03T00:02:00.000Z",
         status: "ready",
         version: "1.0.0",
-        message: "Pi is available, but T3 Code could not refresh its models and commands.",
+        message: "Pi is available, but Tomecode could not refresh its models and commands.",
       } satisfies ServerProvider;
 
       it("retains Pi inventories during incomplete probes without restoring removed custom models", () => {
@@ -2562,7 +2562,7 @@ it.layer(
       }),
     );
 
-    it.effect("rescans a current cwd when T3 changed its workspace", () =>
+    it.effect("rescans a current cwd when Tome changed its workspace", () =>
       Effect.gen(function* () {
         const h = yield* makeWorkspaceRescanHarness;
         yield* h.seed("/barrier");

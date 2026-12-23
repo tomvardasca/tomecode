@@ -56,7 +56,7 @@ describe.skipIf(HostProcess.Platform.defaultValue() !== "linux")("agentScopeComm
 });
 
 describe("createScopeStopper", () => {
-  it.effect("finishes one stop despite interruption and keeps T3's own SIGKILL out of it", () =>
+  it.effect("finishes one stop despite interruption and keeps Tome's own SIGKILL out of it", () =>
     Effect.gen(function* () {
       const entered = yield* Deferred.make<void>();
       const release = yield* Deferred.make<void>();

@@ -56,11 +56,17 @@ export class ElectronSafeStorage extends Context.Service<
 >()("@t3tools/desktop/electron/ElectronSafeStorage") {}
 
 /** @public */
-export const make = Effect.succeed(ElectronSafeStorage.of({
-  isEncryptionAvailable: Effect.succeed(false),
-  selectedStorageBackend: Effect.succeed(Option.none<string>()),
-  encryptString: () => Effect.fail(new ElectronSafeStorageEncryptError({ cause: "Disabled by tomecode" })),
-  decryptString: () => Effect.fail(new ElectronSafeStorageDecryptError({ cause: "Disabled by tomecode" })),
-}));
+export const make = Effect.succeed(
+  ElectronSafeStorage.of({
+    isEncryptionAvailable: Effect.succeed(false),
+    selectedStorageBackend: Effect.succeed(Option.none<string>()),
+    encryptString: Effect.fn("ElectronSafeStorage.encryptString")(function* () {
+      return yield* new ElectronSafeStorageEncryptError({ cause: "Disabled by tomecode" });
+    }),
+    decryptString: Effect.fn("ElectronSafeStorage.decryptString")(function* () {
+      return yield* new ElectronSafeStorageDecryptError({ cause: "Disabled by tomecode" });
+    }),
+  }),
+);
 
 export const layer = Layer.effect(ElectronSafeStorage, make);

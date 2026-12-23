@@ -1,3 +1,4 @@
+import { telemetryExportDisabled } from "@t3tools/shared/telemetryPolicy";
 import {
   AuthAccessTokenType,
   type AuthClientPresentationMetadata,
@@ -58,15 +59,13 @@ const CLIENT_ANALYTICS_PARAMS = [
   "clientDevice",
 ] as const;
 
-const analyticsDisabled = (): boolean => true;
-
 /** Only analytics uses these fields. A remote host can have a different telemetry level. */
 export const appendClientAnalyticsParams = Effect.fnUntraced(function* (
   url: URL,
   clientMetadata: AuthClientPresentationMetadata | undefined,
   connectionMethod?: ClientConnectionMethod,
 ) {
-  if (analyticsDisabled()) {
+  if (telemetryExportDisabled()) {
     for (const name of CLIENT_ANALYTICS_PARAMS) url.searchParams.delete(name);
     return;
   }
@@ -136,7 +135,7 @@ export const appendClientAnalyticsParams = Effect.fnUntraced(function* (
 export const currentClientAnalyticsParams = Effect.fnUntraced(function* (socketUrl: string) {
   const analytics = yield* ClientCapabilities.AnalyticsDevice;
   const url = new URL(socketUrl);
-  if (analyticsDisabled() || analytics.enabled?.() === false) {
+  if (telemetryExportDisabled() || analytics.enabled?.() === false) {
     for (const name of CLIENT_ANALYTICS_PARAMS) url.searchParams.delete(name);
   } else {
     // The toggles can change after the URL is built, so the list is the current one.

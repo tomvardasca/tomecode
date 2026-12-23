@@ -1,3 +1,6 @@
+import { vi } from "vite-plus/test";
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Isolate the upstream opt-in suite without adding a runtime bypass to the fixed build policy.
+vi.mock("@t3tools/shared/telemetryPolicy", () => ({ telemetryExportDisabled: () => false }));
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, it } from "@effect/vitest";

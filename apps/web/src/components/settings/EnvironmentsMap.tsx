@@ -207,7 +207,7 @@ const ROUTE_STYLES: Record<
 function routeKindLabel(kind: ConnectionRouteKind, gt: GT): string {
   switch (kind) {
     case "relay":
-      return "T3 Connect";
+      return "Tome Connect";
     case "loopback":
       return gt`This device`;
     case "lan":
@@ -2154,7 +2154,7 @@ const FleetScene = memo(function FleetScene({
               {...focusProps(
                 target,
                 rect,
-                gt`${{ label: node.label }}, on your T3 Connect account, not added to this app. ${{ status: connectAvailabilityText(node.availability, gt) }}`,
+                gt`${{ label: node.label }}, on your Tome Connect account, not added to this app. ${{ status: connectAvailabilityText(node.availability, gt) }}`,
               )}
               className={cn(
                 nodeClass(node.id),

@@ -131,7 +131,7 @@ export function LabsScreen() {
           title={m(msg`Beta: ${{ feature: m(msg("Fast worktree checkout")) }}`)}
           footer={m(
             msg(
-              "On a Mac, clone new worktrees from a checkout cached in the T3 home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
+              "On a Mac, clone new worktrees from a checkout cached in the Tome home folder instead of writing every file. Uses Git’s normal checkout when it can’t. Turning it off deletes the cache.",
             ),
           )}
         >
@@ -184,7 +184,7 @@ export function LabsScreen() {
           title={m(msg`Beta: ${{ feature: m(msg("MCP gateway")) }}`)}
           footer={m(
             msg(
-              "T3 Code handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once T3 Code knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.",
+              "Tomecode handles HTTP MCP sign-in. Sign in again here if you signed in elsewhere. Once Tomecode knows the tools, Claude starts command servers on first use. To start a server every session, use Settings → Tools. Changes apply when the agent restarts.",
             ),
           )}
         >

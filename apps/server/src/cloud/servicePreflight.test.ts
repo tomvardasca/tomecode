@@ -160,7 +160,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
       {},
     ],
     [
-      "`t3 update` in a T3 terminal, after an older launcher timed out",
+      "`t3 update` in a Tome terminal, after an older launcher timed out",
       "ready",
       { ...launcher, update: timedOut },
       { T3CODE_THREAD_ID: "thread-1" },
@@ -190,7 +190,7 @@ it.layer(NodeServices.layer)("service preflight database", (it) => {
 
   // The steps must back up and update the home the service serves, not the shell's default.
   it.effect.each([
-    ["a V1 server in the default home", ".t3", "state.sqlite"],
+    ["a V1 server in the default home", ".tomecode", "state.sqlite"],
     ["a V2 server in another home", "t3-work", "statev2.sqlite"],
   ] as const)("the steps for %s name its database and home", ([, directory, file]) =>
     Effect.gen(function* () {

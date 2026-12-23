@@ -1,3 +1,6 @@
+import { vi } from "vite-plus/test";
+// oxlint-disable-next-line t3code/no-mock-soup-in-tests -- Isolate the upstream opt-in suite without adding a runtime bypass to the fixed build policy.
+vi.mock("./telemetryPolicy.ts", () => ({ telemetryExportDisabled: () => false }));
 import { assert, describe, it } from "@effect/vitest";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Effect from "effect/Effect";
@@ -229,7 +232,7 @@ describe("OtelEnvironment", () => {
 });
 
 describe("isRelayTracingEnabled", () => {
-  it("turns off for DO_NOT_TRACK, even when T3 telemetry is on", () => {
+  it("turns off for DO_NOT_TRACK, even when Tome telemetry is on", () => {
     assert.isFalse(OtelEnvironment.isRelayTracingEnabled({ DO_NOT_TRACK: "1" }));
     assert.isFalse(
       OtelEnvironment.isRelayTracingEnabled({

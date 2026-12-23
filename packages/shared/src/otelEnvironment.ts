@@ -1,3 +1,4 @@
+import { telemetryExportDisabled } from "./telemetryPolicy.ts";
 import * as Config from "effect/Config";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Data from "effect/Data";
@@ -83,9 +84,6 @@ const flag = (
   );
 
 // `Config.Boolean`'s literals, which effect does not export on their own.
-// This build never exports analytics or OpenTelemetry, even with an explicit opt-in.
-const telemetryExportDisabled = (): boolean => true;
-
 const T3CODE_TRUE = ["true", "yes", "on", "1", "y"];
 const T3CODE_FALSE = ["false", "no", "off", "0", "n"];
 
@@ -186,7 +184,7 @@ const exporter = (name: string): Config.Config<Setting<Exporter>> =>
         ? { value }
         : {
             value,
-            warning: `${name} names ${ignored.join(", ")}, which T3 Code does not export to, so ${ignored.length === 1 ? "it was" : "they were"} ignored`,
+            warning: `${name} names ${ignored.join(", ")}, which Tomecode does not export to, so ${ignored.length === 1 ? "it was" : "they were"} ignored`,
           };
     }),
   );

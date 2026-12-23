@@ -776,7 +776,7 @@ function AgentMcpServerSection(props: {
   const footer = [
     m(
       msg(
-        "Servers from your agents' own configs. Adding one copies it to T3 Code without changing their files.",
+        "Servers from your agents' own configs. Adding one copies it to Tomecode without changing their files.",
       ),
     ),
     props.lockedReason,
@@ -848,7 +848,7 @@ function AgentMcpServerSection(props: {
                 off
                   ? undefined
                   : added
-                    ? m(msg({ context: "agent MCP server already added to T3 Code" })`Added`)
+                    ? m(msg({ context: "agent MCP server already added to Tomecode" })`Added`)
                     : server.transport === undefined
                       ? m(
                           msg({
@@ -867,7 +867,7 @@ function AgentMcpServerSection(props: {
                           key="add"
                           label={m(
                             msg({
-                              context: "verb, adds an agent's MCP server to T3 Code",
+                              context: "verb, adds an agent's MCP server to Tomecode",
                             })`Add`,
                           )}
                           disabled={!props.canAdd}

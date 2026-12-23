@@ -1074,7 +1074,7 @@ private final class BrandTitleView: UIView {
     stack.translatesAutoresizingMaskIntoConstraints = false
     addSubview(stack)
 
-    let mark = UIImageView(image: UIImage(named: "T3Wordmark"))
+    let mark = UIImageView(image: UIImage(systemName: "chevron.left.forwardslash.chevron.right"))
     mark.tintColor = .label
     mark.contentMode = .scaleAspectFit
     mark.translatesAutoresizingMaskIntoConstraints = false
@@ -1085,7 +1085,7 @@ private final class BrandTitleView: UIView {
 
     let suffix = UILabel()
     suffix.attributedText = NSAttributedString(
-      string: "Code",
+      string: "Tomecode",
       attributes: [
         .font: UIFont.systemFont(ofSize: 21, weight: .medium),
         .foregroundColor: UIColor.secondaryLabel,

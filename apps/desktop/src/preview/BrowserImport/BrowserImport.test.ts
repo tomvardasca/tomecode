@@ -72,7 +72,7 @@ const withImporter = Effect.fnUntraced(function* () {
         Layer.provide(DesktopManagedPolicy.layerTest()),
         Layer.provide(layerEnvironment),
         Layer.provide(Layer.succeed(HostProcess.Platform, "darwin")),
-        Layer.provide(Layer.succeed(HostProcess.ExecutablePath, "/Applications/T3 Code.app")),
+        Layer.provide(Layer.succeed(HostProcess.ExecutablePath, "/Applications/Tomecode.app")),
         Layer.provide(NodeServices.layer),
       ),
     ),
@@ -85,7 +85,7 @@ describe("BrowserImport.importCookies", () => {
     { platform: "linux", cookiePath: "Network/Cookies", directory: "Default" },
     { platform: "darwin", cookiePath: "Network/Cookies", directory: "Default" },
   ] as const)(
-    "discovers and imports Chromium cookies on $platform from $cookiePath in '$directory'",
+    "discovers profiles but blocks Chromium cookie decryption on $platform from $cookiePath in '$directory'",
     ({ platform, cookiePath, directory }) =>
       Effect.gen(function* () {
         const fileSystem = yield* FileSystem.FileSystem;
@@ -173,31 +173,18 @@ describe("BrowserImport.importCookies", () => {
           sourceProfileDirectory: listed.profiles[0]?.directory,
           targetProfileId: "default",
         });
-        assert.deepEqual(
-          yield* importer.importCookies({
-            input,
-            scope: "persist:t3code-preview-test",
-            persistent: true,
-          }),
-          { imported: 1, skipped: 0, skippedDomains: [] },
-        );
+        const error = yield* importer
+          .importCookies({ input, scope: "persist:t3code-preview-test", persistent: true })
+          .pipe(Effect.flip);
+        assert.instanceOf(error, BrowserImport.BrowserImportFailedError);
+        assert.equal(error.reason, "unsupportedPlatform");
         assert.deepEqual(listed, {
           id: "chromium",
           name: "Chromium",
           profiles: [{ directory, name: "Personal", cookieCount: 1 }],
         });
-        assert.deepEqual(written, [
-          {
-            url: "https://chromium.example/",
-            name: "session",
-            value: "fixture-session",
-            path: "/",
-            secure: true,
-            httpOnly: true,
-            sameSite: "lax",
-          },
-        ]);
-        assert.isTrue(flushed);
+        assert.deepEqual(written, []);
+        assert.isFalse(flushed);
       }).pipe(
         Effect.provideService(LinuxBrowserSecretPath, undefined),
         Effect.provide([NodeServices.layer, NodeCrypto.layerKdf, NodeCrypto.layerCipher]),

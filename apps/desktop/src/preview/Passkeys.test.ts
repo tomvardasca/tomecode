@@ -1,3 +1,4 @@
+import { expect } from "vite-plus/test";
 import { assert, describe, it } from "@effect/vitest";
 import * as Effect from "effect/Effect";
 import * as Fiber from "effect/Fiber";
@@ -24,8 +25,8 @@ import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import { PASSKEY_CREATE_CHANNEL, PASSKEY_GET_CHANNEL } from "./GuestProtocol.ts";
 import * as PreviewPasskeys from "./Passkeys.ts";
 
-const layerFor = (packageJson: object, isPackaged = true) =>
-  PreviewPasskeys.layer.pipe(
+const layerFor = (packageJson: object, isPackaged = true, layer = PreviewPasskeys.layerTest) =>
+  layer.pipe(
     Layer.provide(
       Layer.succeed(
         DesktopEnvironment.DesktopEnvironment,
@@ -346,3 +347,22 @@ describe("PreviewPasskeys", () => {
     }).pipe(Effect.provide(layerFor({}))),
   );
 });
+
+it.effect("keeps the production passkey bridge disabled even when entitled", () =>
+  Effect.gen(function* () {
+    const service = yield* PreviewPasskeys.PreviewPasskeys;
+    yield* service.configure;
+    expect(service.bridgeEnabled).toBe(false);
+    expect(electron.configureWebAuthn).not.toHaveBeenCalled();
+  }).pipe(
+    Effect.provide(
+      layerFor(
+        {
+          t3codeWebAuthn: { touchIdKeychainAccessGroup: "test", browserPasskeys: true },
+        },
+        true,
+        PreviewPasskeys.layer,
+      ),
+    ),
+  ),
+);

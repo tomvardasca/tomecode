@@ -1,3 +1,4 @@
+import { expect } from "vite-plus/test";
 import * as NodeCrypto from "@effect/platform-node/NodeCrypto";
 import * as NodeServices from "@effect/platform-node/NodeServices";
 import { assert, describe, it } from "@effect/vitest";
@@ -86,10 +87,10 @@ function layerFor(
     Layer.provideMerge(layerDependencies),
   );
 
-  return DesktopConnectionCatalogStore.layer.pipe(
-    Layer.provideMerge(layerSavedEnvironments),
-    Layer.provideMerge(layerDependencies),
-  );
+  return Layer.effect(
+    DesktopConnectionCatalogStore.DesktopConnectionCatalogStore,
+    DesktopConnectionCatalogStore.make,
+  ).pipe(Layer.provideMerge(layerSavedEnvironments), Layer.provideMerge(layerDependencies));
 }
 
 const withStore = <A, E, R>(
@@ -324,3 +325,12 @@ describe("DesktopConnectionCatalogStore", () => {
     ),
   );
 });
+
+it.effect("keeps Tomecode connections in memory for one desktop session", () =>
+  Effect.gen(function* () {
+    const store = yield* DesktopConnectionCatalogStore.DesktopConnectionCatalogStore;
+    expect(yield* store.get).toEqual(Option.none());
+    expect(yield* store.set("session")).toBe(true);
+    expect(yield* store.get).toEqual(Option.some("session"));
+  }).pipe(Effect.provide(DesktopConnectionCatalogStore.layer)),
+);

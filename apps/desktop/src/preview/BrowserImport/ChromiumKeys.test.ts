@@ -82,18 +82,20 @@ const layerHelper = (input: {
   );
 
 describe("Linux Chromium secrets", () => {
-  it.effect("derives Vivaldi's Linux key while preserving whitespace in the stored secret", () => {
+  it.effect("refuses Vivaldi cookie import before opening the Linux keyring", () => {
     let captured: CapturedCommand | undefined;
     return Effect.gen(function* () {
       const source = BROWSER_IMPORT_SOURCES.find((source) => source.id === "vivaldi")!;
-      const keys = yield* resolveChromiumKeys({
-        platform: "linux",
-        keychainService: source.keychainService,
-        keychainAccount: source.keychainAccount,
-        linuxSecretApplication: source.linuxSecretApplication,
-      });
-      expect(captured?.args).toEqual(["chrome"]);
-      expect(keys.cbcV11?.toString("hex")).toBe("95aa769d6a5beca14d5d90ae655db112");
+      const failure = yield* Effect.flip(
+        resolveChromiumKeys({
+          platform: "linux",
+          keychainService: source.keychainService,
+          keychainAccount: source.keychainAccount,
+          linuxSecretApplication: source.linuxSecretApplication,
+        }),
+      );
+      expect(failure.reason).toBe("unsupportedPlatform");
+      expect(captured).toBeUndefined();
     }).pipe(
       Effect.provide(
         layerHelper({ stdout: "linux-secret \t\n", capture: (value) => (captured = value) }),
