@@ -364,7 +364,9 @@ async function buildCli({
   readonly cloudEnabled?: boolean;
   readonly args?: ReadonlyArray<string>;
 } = {}) {
-  const entries = makeSubcommandEntries(cloudEnabled);
+  const entries = makeSubcommandEntries(cloudEnabled).filter(
+    (entry) => !["connect", "up", "__ssh-helper"].includes(entry.name),
+  );
   const selection = args === undefined ? "all" : subcommandsToLoad(args);
 
   const subcommands: ReadonlyArray<CliSubcommand> = await Promise.all(

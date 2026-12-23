@@ -1,3 +1,4 @@
+import { supportsRemoteAccess } from "@t3tools/shared/remoteAccessPolicy";
 import type {
   DesktopBridge,
   DesktopPreviewAnnotationVoiceEvent,
@@ -211,15 +212,20 @@ contextBridge.exposeInMainWorld("desktopBridge", {
       IpcChannels.SET_CONNECTION_CATALOG_CHANNEL,
       sshTunnelClaim === undefined ? catalog : { catalog, sshTunnelClaim },
     ),
-  discoverSshHosts: () => ipcRenderer.invoke(IpcChannels.DISCOVER_SSH_HOSTS_CHANNEL),
+  discoverSshHosts: () =>
+    !supportsRemoteAccess("ssh")
+      ? Promise.resolve([])
+      : ipcRenderer.invoke(IpcChannels.DISCOVER_SSH_HOSTS_CHANNEL),
   resolveSshHost: (alias) => ipcRenderer.invoke(IpcChannels.RESOLVE_SSH_HOST_CHANNEL, alias),
   ensureSshEnvironment: async (target, options) =>
-    unwrapEnsureSshEnvironmentResult(
-      await ipcRenderer.invoke(IpcChannels.ENSURE_SSH_ENVIRONMENT_CHANNEL, {
-        target,
-        ...(options === undefined ? {} : { options }),
-      }),
-    ),
+    !supportsRemoteAccess("ssh")
+      ? Promise.reject(new Error("SSH remote access is disabled in Tomecode."))
+      : unwrapEnsureSshEnvironmentResult(
+          await ipcRenderer.invoke(IpcChannels.ENSURE_SSH_ENVIRONMENT_CHANNEL, {
+            target,
+            ...(options === undefined ? {} : { options }),
+          }),
+        ),
   releaseSshTunnelClaim: (claim) =>
     ipcRenderer.invoke(IpcChannels.RELEASE_SSH_TUNNEL_CLAIM_CHANNEL, claim),
   disconnectSshEnvironment: (target) =>

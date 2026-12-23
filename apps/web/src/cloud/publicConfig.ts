@@ -1,3 +1,4 @@
+import { supportsRemoteAccess } from "@t3tools/shared/remoteAccessPolicy";
 import {
   clerkFrontendApiHostnameFromPublishableKey,
   relayClerkTokenOptions,
@@ -45,6 +46,8 @@ function normalizeSecureUrl(value: string): string | null {
 }
 
 function resolveConnectConfig() {
+  if (!supportsRemoteAccess("connect"))
+    return { clerkPublishableKey: null, clerkJwtTemplate: null, relayUrl: null };
   const clerkPublishableKey = trimNonEmpty(import.meta.env.VITE_CLERK_PUBLISHABLE_KEY);
   const clerkJwtTemplate = trimNonEmpty(import.meta.env.VITE_CLERK_JWT_TEMPLATE);
   const relayUrl = trimNonEmpty(import.meta.env.VITE_T3CODE_RELAY_URL);

@@ -551,7 +551,7 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
       desktopBootstrapToken: input.bootstrapToken,
       desktopBootstrapSecret: input.bootstrapSecret,
       shellEnvironmentPrepared: input.shellEnvironmentPrepared,
-      tailscaleServeEnabled: backendExposure.tailscaleServeEnabled,
+      tailscaleServeEnabled: false,
       tailscaleServePort: backendExposure.tailscaleServePort,
       desktopTelemetryFd: 4,
       desktopTelemetryControlFd: 5,
@@ -567,6 +567,20 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
 
     return {
       executablePath: process.execPath,
+      ...(backendExposure.tailscaleServeEnabled
+        ? {
+            embeddedTailnet: {
+              executable: environment.path.join(
+                environment.resourcesPath,
+                "resource-monitor",
+                "tome-tailnet",
+              ),
+              home: environment.baseDir,
+              port: backendExposure.port,
+              https: backendExposure.tailscaleServePort,
+            },
+          }
+        : {}),
       // Packaged builds have a separate cache; --require prevents cache settings leaking to provider subprocesses.
       args: [
         ...(environment.isPackaged ? ["--require", environment.compileCachePath] : []),

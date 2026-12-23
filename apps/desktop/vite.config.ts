@@ -183,8 +183,11 @@ export default defineConfig({
       define: publicConfigDefine,
       entry: ["src/preload.ts"],
       deps: {
-        // Sandboxed preloads cannot resolve imports inside ASAR; bundle Clerk's bridge.
-        alwaysBundle: (id) => id === "@clerk/electron" || id.startsWith("@clerk/electron/"),
+        // Sandboxed preloads cannot resolve imports inside ASAR; bundle the bridge and access policy.
+        alwaysBundle: (id) =>
+          id === "@t3tools/shared/remoteAccessPolicy" ||
+          id === "@clerk/electron" ||
+          id.startsWith("@clerk/electron/"),
       },
     },
     {

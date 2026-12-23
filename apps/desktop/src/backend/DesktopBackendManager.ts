@@ -36,6 +36,7 @@ import {
 } from "@t3tools/shared/databaseMigrationLog";
 import * as NetService from "@t3tools/shared/Net";
 import { waitForHttpReady as waitForHttpReadyShared } from "@t3tools/shared/httpReadiness";
+import * as EmbeddedTailnet from "./EmbeddedTailnet.ts";
 import { manageTailscaleServe } from "@t3tools/tailscale";
 
 import { m } from "../i18n/messages.ts";
@@ -103,6 +104,7 @@ export interface DesktopBackendStartConfig extends BackendProcessContext {
   readonly preflightFailure: Option.Option<PreflightFailure>;
   /** Set for a backend without a control channel; each evaluation yields a fresh probe. */
   readonly readinessProbe?: Effect.Effect<BackendReadinessProbe>;
+  readonly embeddedTailnet?: EmbeddedTailnet.TailnetConfig;
   readonly hostTailscaleServe?: {
     readonly tailscaleServeEnabled: boolean;
     readonly tailscaleServePort: number;
@@ -756,7 +758,9 @@ export const runBackendProcess = Effect.fn("runBackendProcess")(function* (
 
   const readinessFiber = yield* probeReadiness().pipe(
     Effect.repeat({ while: (ready) => !ready }),
-    Effect.andThen(publishHostServe),
+    Effect.andThen(
+      options.embeddedTailnet ? EmbeddedTailnet.run(options.embeddedTailnet) : publishHostServe,
+    ),
     Effect.forkScoped,
   );
   const stopHostServe =

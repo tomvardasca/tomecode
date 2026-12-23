@@ -1,3 +1,4 @@
+import { supportsRemoteAccess } from "@t3tools/shared/remoteAccessPolicy";
 import * as NetService from "@t3tools/shared/Net";
 import { isWildcardHost, normalizeHostname } from "@t3tools/shared/hostClassification";
 import {
@@ -393,6 +394,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
   // service; one installed before T3CODE_LAN existed keeps listening.
   const lan = resolveOptionPrecedence(normalizedFlags.lan, Option.fromUndefinedOr(env.lan));
   const privateNetworkOnly =
+    supportsRemoteAccess("lan") &&
     Option.isNone(explicitHost) &&
     mode === "web" &&
     (Option.isSome(lan)
@@ -506,7 +508,7 @@ export const resolveServerConfig = Effect.fn("config.resolveServerConfig")(funct
     resourceMonitorPath,
     autoBootstrapProjectFromCwd,
     logWebSocketEvents,
-    tailscaleServeEnabled,
+    tailscaleServeEnabled: supportsRemoteAccess("external-tailscale") && tailscaleServeEnabled,
     tailscaleServePort,
   };
 

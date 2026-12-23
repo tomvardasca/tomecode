@@ -4116,6 +4116,22 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     arch: options.arch,
     verbose: options.verbose,
   });
+  if (options.platform === "mac") {
+    const out = path.join(stageResourcesDir, "resource-monitor", "tome-tailnet");
+    yield* fs.makeDirectory(path.join(stageResourcesDir, "resource-monitor"), { recursive: true });
+    yield* runCommand(
+      ChildProcess.make(
+        "go",
+        ["build", "-tags", "ts_omit_logtail", "-trimpath", "-ldflags=-s -w", "-o", out, "."],
+        {
+          cwd: path.join(repoRoot, "native/tome-tailnet"),
+          env: { GOARCH: options.arch === "arm64" ? "arm64" : "amd64" },
+          extendEnv: true,
+        },
+      ),
+      { label: "build embedded Tailscale", verbose: options.verbose },
+    );
+  }
   if (options.platform === "linux") {
     for (const backend of ["kde", "hyprland"] as const)
       yield* stageLinuxCaptureHelper({

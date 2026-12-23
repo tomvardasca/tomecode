@@ -1,3 +1,4 @@
+import { supportsRemoteAccess } from "@t3tools/shared/remoteAccessPolicy";
 /**
  * managedLimits - what `limits.clients` and `limits.connect` in the managed policy allow, and the
  * one error every refusal uses so each transport can show the administrator's organization.
@@ -74,7 +75,9 @@ export const allowsRemoteClients = (policy: PolicyDocument) =>
 
 /** T3 Connect is a way for remote clients in, so a policy without `remote` turns it off too. */
 export const allowsConnect = (policy: PolicyDocument) =>
-  policy.document?.limits?.connect !== false && allowsRemoteClients(policy);
+  supportsRemoteAccess("connect") &&
+  policy.document?.limits?.connect !== false &&
+  allowsRemoteClients(policy);
 
 const refuse = (policy: PolicyDocument, action: string, detail?: string) =>
   new ManagedPolicyRefusedError({
@@ -235,6 +238,10 @@ export const checkServerReachability = Effect.fn("managedLimits.checkServerReach
         ? cannotListen()
         : refuse(policy, AUTH_POLICY_ACTION[input.authPolicy]);
     }
+    if (input.tailscaleServeEnabled && !supportsRemoteAccess("external-tailscale"))
+      return yield* refuseRemoteClients(policy, "use embedded Tailscale in Tomecode settings");
+    if (!supportsRemoteAccess("lan") && !loopbackBindAddress(input.host))
+      return yield* cannotListen();
     if (allowsRemoteClients(policy)) return input.host ?? "127.0.0.1";
     if (input.tailscaleServeEnabled) {
       return yield* refuseRemoteClients(policy, "so Tailscale Serve cannot be turned on");

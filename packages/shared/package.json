@@ -83,6 +83,7 @@
     "./desktopBootstrapToken": "./src/desktopBootstrapToken.ts",
     "./desktopReadinessProof": "./src/desktopReadinessProof.ts",
     "./dpopCommon": "./src/dpopCommon.ts",
+    "./remoteAccessPolicy": "./src/remoteAccessPolicy.ts",
     "./telemetryPolicy": "./src/telemetryPolicy.ts",
     "./telemetryId": "./src/telemetryId.ts",
     "./fileContentRevision": "./src/fileContentRevision.ts",

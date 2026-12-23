@@ -1,3 +1,4 @@
+import { supportsRemoteAccess } from "@t3tools/shared/remoteAccessPolicy";
 import { errorDisplayMessage, thrownErrorMessage } from "@t3tools/client-runtime/errors";
 
 import { managedCapabilityDenial } from "@t3tools/client-runtime/contract-labels";
@@ -38,7 +39,6 @@ import {
   applyWslEnableSelection,
   connectDeviceName,
   isWslSettingsRowVisible,
-  isTailscaleDetectionSkipped,
   resolveLocalVersionStatusLabel,
   resolveTailscaleServeBaseUrl,
 } from "./ConnectionsSettings.logic";
@@ -1159,18 +1159,17 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
   };
 
   const tailscaleEnabled = desktopServerExposureState?.tailscaleServeEnabled === true;
-  const canSetUpTailscaleServe =
-    tailscaleHttpsEndpoint !== null || isTailscaleDetectionSkipped(desktopServerExposureState);
+  const canSetUpTailscaleServe = supportsRemoteAccess("embedded-tailscale");
   const renderTailscaleRow = () => (
     <SettingsRow
-      title={searchableSetting("tailscale-https").title}
+      title={gt`Embedded Tailscale HTTPS`}
       description={
         tailscaleHttpsEndpoint?.status === "available"
           ? tailscaleHttpsEndpoint.httpBaseUrl
           : tailscaleEnabled
-            ? gt`Not connected`
+            ? gt`Finish signing in through your browser, then reopen Sharing & access. Enable HTTPS certificates in Tailscale DNS if needed.`
             : canSetUpTailscaleServe
-              ? gt`Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.`
+              ? gt`Connect only Tomecode to your tailnet. No separate Mac VPN client is required.`
               : gt`Start Tailscale to set up HTTPS access through MagicDNS.`
       }
       control={
@@ -1433,15 +1432,20 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
             ) : null}
             {canManageLocalBackend && desktopBridge ? (
               <>
-                {renderNetworkAccessRow()}
+                {supportsRemoteAccess("lan") && renderNetworkAccessRow()}
                 {renderEndpointRows()}
                 {renderTailscaleRow()}
+                {tailscaleEnabled && (
+                  <Button variant="outline" size="sm" onClick={refreshDesktopNetworkAccessState}>
+                    <T>Refresh Tailscale status</T>
+                  </Button>
+                )}
                 {renderWslRow()}
               </>
             ) : canManageLocalBackend ? (
-              renderDisabledNetworkAccessRow()
+              supportsRemoteAccess("lan") && renderDisabledNetworkAccessRow()
             ) : null}
-            {canReadRelay || canManageRelay ? (
+            {supportsRemoteAccess("connect") && (canReadRelay || canManageRelay) ? (
               <CloudLinkRow
                 environmentId={accessEnvironmentId}
                 canReadRelay={canReadRelay}
@@ -1733,7 +1737,10 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   <T>Disable Tailscale HTTPS?</T>
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  <T>Tomecode will restart the local backend without Tailscale Serve.</T>
+                  <T>
+                    Tomecode will stop its embedded Tailscale connection and restart the local
+                    backend.
+                  </T>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1774,8 +1781,9 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </DialogTitle>
                 <DialogDescription>
                   <T>
-                    Tomecode will restart the local backend with Tailscale Serve enabled and ask
-                    Tailscale to proxy HTTPS traffic to this backend.
+                    Tomecode will restart the local backend and join your tailnet as a separate
+                    device. Complete sign-in in your browser. Only paired devices can control
+                    Tomecode.
                   </T>
                 </DialogDescription>
               </DialogHeader>
