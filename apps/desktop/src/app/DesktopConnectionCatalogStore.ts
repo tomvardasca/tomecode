@@ -580,4 +580,14 @@ export const make = Effect.gen(function* () {
   });
 });
 
-export const layer = Layer.effect(DesktopConnectionCatalogStore, make);
+// Never write a connection credential to disk without OS-backed encryption.
+export const layer = Layer.sync(DesktopConnectionCatalogStore, () => {
+  let current = Option.none<string>();
+  return DesktopConnectionCatalogStore.of({
+    get: Effect.sync(() => current),
+    set: (catalog) => Effect.sync(() => {
+      current = Option.some(catalog);
+      return true;
+    }),
+  });
+});

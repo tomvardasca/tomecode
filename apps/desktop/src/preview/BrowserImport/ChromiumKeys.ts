@@ -232,6 +232,8 @@ export interface ChromiumKeyRequest {
   readonly linuxSecretApplication: string | undefined;
 }
 
+const allowSystemKeyring = (): boolean => false;
+
 export const resolveChromiumKeys = Effect.fn("ChromiumKeys.resolveChromiumKeys")(function* (
   request: ChromiumKeyRequest,
 ): Effect.fn.Return<
@@ -239,6 +241,9 @@ export const resolveChromiumKeys = Effect.fn("ChromiumKeys.resolveChromiumKeys")
   ChromiumKeyError,
   ChildProcessSpawner.ChildProcessSpawner
 > {
+  if (!allowSystemKeyring()) {
+    return yield* new ChromiumKeyError({ reason: "unsupportedPlatform" });
+  }
   if (request.platform === "darwin") {
     if (!request.keychainService || !request.keychainAccount) {
       return yield* new ChromiumKeyError({ reason: "unsupportedPlatform" });

@@ -94,8 +94,8 @@ export function setServerRelayTelemetry(allowed: boolean | null): void {
   relayTracingConsent.update();
 }
 
-export function setClientTelemetryTier(tier: TelemetryTier | null): void {
-  clientTelemetryTier = tier;
+export function setClientTelemetryTier(_tier: TelemetryTier | null): void {
+  clientTelemetryTier = "off";
   relayTracingConsent.update();
 }
 
@@ -120,7 +120,7 @@ export function relayTelemetryEnabled(): boolean | null {
 
 export function resolveRelayTracingConfig() {
   // The relay exporter is created during module initialization, so this must be synchronous.
-  if (relayTelemetryEnabled() === false) {
+  if (getClientTelemetryTier() !== "full" || relayTelemetryEnabled() === false) {
     return null;
   }
   const { relayTracing } = resolveCloudPublicConfig();

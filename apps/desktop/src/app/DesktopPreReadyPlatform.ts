@@ -86,6 +86,11 @@ export const make = Effect.gen(function* () {
   const homeDirectory = yield* HostProcess.HomeDirectory;
   const linuxDesktopEntryConfig = yield* LinuxDesktopEntryConfig;
   return yield* Effect.sync((): DesktopPreReadyElectronOptions["Service"] => {
+    if (platform === "darwin") Electron.app.commandLine.appendSwitch("use-mock-keychain");
+    if (platform === "linux") {
+      Electron.app.commandLine.removeSwitch("password-store");
+      Electron.app.commandLine.appendSwitch("password-store", "basic");
+    }
     Electron.app.on("child-process-gone", keepAliveAfterLastGpuFallback);
     const linuxPasswordStoreCommandLine =
       platform === "linux"

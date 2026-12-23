@@ -115,12 +115,14 @@ const isTrustworthyOrigin = (origin: string) => {
 const backendFor = (platform: NodeJS.Platform): PasskeyBackend | undefined =>
   platform === "darwin" ? macPasskeyBackend : undefined;
 
+const allowKeychain = (): boolean => false;
+
 const make = Effect.gen(function* () {
   const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const fileSystem = yield* FileSystem.FileSystem;
 
   const metadata =
-    environment.platform === "darwin" && environment.isPackaged
+    allowKeychain() && environment.platform === "darwin" && environment.isPackaged
       ? yield* fileSystem
           .readFileString(environment.path.join(environment.appRoot, "package.json"))
           .pipe(

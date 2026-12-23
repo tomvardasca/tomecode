@@ -83,6 +83,9 @@ const flag = (
   );
 
 // `Config.Boolean`'s literals, which effect does not export on their own.
+// This build never exports analytics or OpenTelemetry, even with an explicit opt-in.
+const telemetryExportDisabled = (): boolean => true;
+
 const T3CODE_TRUE = ["true", "yes", "on", "1", "y"];
 const T3CODE_FALSE = ["false", "no", "off", "0", "n"];
 
@@ -289,7 +292,7 @@ export const load: Effect.Effect<OtelEnvironment> = Config.all({
   }),
 }).pipe(
   Effect.map(({ t3, spec, resource, generic, exporters, ...own }) => {
-    const disabled = t3.value ?? spec.value ?? false;
+    const disabled = telemetryExportDisabled() || (t3.value ?? spec.value ?? false);
     const signals = disabled
       ? undefined
       : {
@@ -306,7 +309,7 @@ export const load: Effect.Effect<OtelEnvironment> = Config.all({
       resource.warning,
       ...Array.from(used, (setting) => setting.warning),
     ].filter((warning) => warning !== undefined);
-    if (disabled) {
+    if (disabled && !telemetryExportDisabled()) {
       warnings.push(
         t3.value
           ? "T3CODE_OTEL_SDK_DISABLED is set, so no telemetry is exported, whatever configured it"
@@ -374,6 +377,7 @@ export function resolveTelemetryStatus(input: {
     ...(lockDetail === "" ? {} : { lockDetail }),
   });
 
+  if (telemetryExportDisabled()) return locked("off", "tomecode", "managed_policy");
   if (input.deniedByPolicy !== undefined) {
     return locked("off", input.deniedByPolicy.trim(), "managed_policy");
   }
@@ -425,7 +429,7 @@ export const resolveSignalEndpoint = (
   t3: { readonly url: string | undefined; readonly export: SignalExport },
   fallback: { readonly bootstrapUrl: string | undefined; readonly settingsUrl: string | undefined },
 ): SignalEndpoint | undefined => {
-  if (otel.disabled) {
+  if (telemetryExportDisabled() || otel.disabled) {
     return undefined;
   }
   const t3Url = blankAsUnset(t3.url);
