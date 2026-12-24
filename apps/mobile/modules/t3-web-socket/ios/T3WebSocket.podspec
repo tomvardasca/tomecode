@@ -9,5 +9,11 @@ Pod::Spec.new do |s|
   s.source = { :path => '.' }
   s.static_framework = true
   s.dependency 'ExpoModulesCore'
+  if File.directory?(File.join(__dir__, 'TomeTailnet.xcframework'))
+    s.vendored_frameworks = 'TomeTailnet.xcframework'
+    s.libraries = 'resolv'
+    s.frameworks = 'Security', 'SystemConfiguration'
+    s.pod_target_xcconfig = { 'OTHER_SWIFT_FLAGS' => '$(inherited) -D TOME_TAILNET' }
+  end
   s.source_files = '*.swift'
 end

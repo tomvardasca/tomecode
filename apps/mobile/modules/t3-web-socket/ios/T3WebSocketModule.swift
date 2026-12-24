@@ -20,6 +20,9 @@ public final class T3WebSocketModule: Module {
   private var connections: [Int: Connection] = [:]
   private var nextId = 1
   private let lock = NSLock()
+  #if TOME_TAILNET
+  private let tailnet = TomeTailnetSession()
+  #endif
   private var session: URLSession?
   private let delegateQueue: OperationQueue = {
     let queue = OperationQueue()
@@ -30,6 +33,11 @@ public final class T3WebSocketModule: Module {
   public func definition() -> ModuleDefinition {
     Name("T3WebSocket")
     Events("open", "message", "close", "error")
+
+    #if TOME_TAILNET
+    Function("startTailnet") { try self.tailnet.start() }
+    Function("pollTailnet") { try self.tailnet.poll() }
+    #endif
 
     Function("connect") { (url: URL, protocols: [String]) -> Int in
       let connection = self.withLock { () -> Connection in
@@ -87,6 +95,9 @@ public final class T3WebSocketModule: Module {
     let configuration = URLSessionConfiguration.default
     // Dev clients register URLProtocol classes that intercept the upgrade and drop the socket.
     configuration.protocolClasses = []
+    #if TOME_TAILNET
+    tailnet.configure(configuration)
+    #endif
     return URLSession(configuration: configuration, delegate: SessionDelegate(module: self), delegateQueue: delegateQueue)
   }
 

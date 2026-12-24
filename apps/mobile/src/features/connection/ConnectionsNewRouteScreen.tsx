@@ -1,3 +1,4 @@
+import { embeddedTailnet } from "../../native/tailnet";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useMessages, T, useGT } from "gt-react-native";
 import { Button } from "../../components/ui/Button";
@@ -123,7 +124,7 @@ function PairingForm({
     };
   }, []);
   const [scannerLocked, setScannerLocked] = useState(false);
-  const showSignIn = account === "signed-out" || account === "loading";
+  const showSignIn = !embeddedTailnet && (account === "signed-out" || account === "loading");
   const signInFirst = showSignIn && !routeFor && !routePairingUrl;
   // Wait for a tap when sign-in comes first, and park the camera after a good scan.
   const [scannerPaused, setScannerPaused] = useState(signInFirst);
@@ -296,7 +297,9 @@ function PairingForm({
               <PairingInputRow
                 label={gt`Address`}
                 keyboardType="url"
-                placeholder="192.168.1.100:3773"
+                placeholder={
+                  embeddedTailnet ? "https://tomecode.example.ts.net" : "192.168.1.100:3773"
+                }
                 value={hostInput}
                 onChangeText={handleHostChange}
               />
@@ -320,13 +323,15 @@ function PairingForm({
               )}
             >
               {pairingConnectionError ??
-                (linked
-                  ? gt`Create a pairing code on ${{ environment: linked.label }}, in its Settings → Sharing & access or with \`tomecode auth pairing create\`, and enter it here.`
-                  : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
+                (embeddedTailnet
+                  ? gt`On your Mac, open Settings → Sharing & access and create a pairing code for the Tailscale HTTPS address.`
+                  : linked
+                    ? gt`Create a pairing code on ${{ environment: linked.label }}, in its Settings → Sharing & access or with \`tomecode auth pairing create\`, and enter it here.`
+                    : gt`For machines on your local network or tailnet. The machine keeps its own provider credentials.`)}
             </Text>
           </View>
 
-          {account === "signed-in" ? <T3ConnectSection /> : null}
+          {!embeddedTailnet && account === "signed-in" ? <T3ConnectSection /> : null}
           {!signInFirst ? signIn : null}
         </View>
       </ScrollView>

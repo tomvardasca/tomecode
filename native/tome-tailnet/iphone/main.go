@@ -1,6 +1,6 @@
 //go:build ios
 
-// This loopback CONNECT adapter is private to the app's WebKit data store.
+// This loopback CONNECT adapter is private to the app.
 // TLS terminates at the paired computer, never at the adapter.
 package main
 
