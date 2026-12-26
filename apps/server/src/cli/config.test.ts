@@ -672,7 +672,7 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
       }),
   );
 
-  it.effect("listens on private networks per T3CODE_LAN, else under the service launcher", () =>
+  it.effect("stays on loopback whatever T3CODE_LAN or the service launcher says", () =>
     Effect.gen(function* () {
       const { join } = yield* Path.Path;
       const baseDir = join(NodeOS.tmpdir(), "t3-cli-config-service-host");
@@ -708,9 +708,9 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
 
       // A service installed before T3CODE_LAN existed.
       expect(yield* resolveHost({ connected: true })).toEqual({
-        host: "0.0.0.0",
-        privateNetworkOnly: true,
-        loopbackByDefault: undefined,
+        host: undefined,
+        privateNetworkOnly: undefined,
+        loopbackByDefault: true,
       });
       // `service.env` reaches the server as its environment.
       expect(yield* resolveHost({ connected: true, env: { T3CODE_HOST: "127.0.0.1" } })).toEqual({
@@ -724,9 +724,9 @@ it.layer(NodeServices.layer)("cli config resolution", (it) => {
         loopbackByDefault: true,
       });
       expect(yield* resolveHost({ connected: false, env: { T3CODE_LAN: "true" } })).toEqual({
-        host: "0.0.0.0",
-        privateNetworkOnly: true,
-        loopbackByDefault: undefined,
+        host: undefined,
+        privateNetworkOnly: undefined,
+        loopbackByDefault: true,
       });
       // Without the launcher's IPC channel the context was inherited, e.g. by
       // `t3 serve` started from an agent inside the service.

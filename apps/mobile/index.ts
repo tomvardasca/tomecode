@@ -7,8 +7,8 @@ import "./src/features/files/text-decoder-polyfill";
 import "./src/i18n/initializeI18n";
 // Record errors thrown while the rest of the app loads.
 import "./src/features/observability/observe";
-import { embeddedTailnet } from "./src/native/tailnet";
-import { TailnetGate } from "./src/native/TailnetGate";
+// Pin the splash screen and start storage/connection startup before evaluating App's UI graph.
+import { waitForEarlyStartup } from "./src/startup";
 import { registerRootComponent } from "expo";
 import { createElement, useEffect, useState, type ComponentType } from "react";
 import { LogBox } from "react-native";
@@ -31,13 +31,11 @@ function loadApp(): ComponentType {
 }
 
 function startAppLoad(): Promise<ComponentType> {
-  // Delay the catalog and its reconnect fibers until the app-private proxy is ready.
-  const { waitForEarlyStartup } = require("./src/startup") as typeof import("./src/startup");
   loadAppPromise ??= waitForEarlyStartup().then(loadApp);
   return loadAppPromise;
 }
 
-if (!embeddedTailnet) void startAppLoad();
+void startAppLoad();
 
 function LaunchRoot() {
   const [App, setApp] = useState<ComponentType | null>(() => loadedApp);
@@ -54,8 +52,4 @@ function LaunchRoot() {
   return App === null ? null : createElement(App);
 }
 
-function PrivateRoot() {
-  return createElement(TailnetGate, null, createElement(LaunchRoot));
-}
-
-registerRootComponent(embeddedTailnet ? PrivateRoot : LaunchRoot);
+registerRootComponent(LaunchRoot);

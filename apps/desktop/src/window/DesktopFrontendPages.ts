@@ -36,7 +36,7 @@ export function pickerHtml(source: string, error?: string) {
         ),
       ),
     ),
-    liability: escapeHtml(m(msg("Use at your own risk. T3 Tools’ liability is limited."))),
+    liability: escapeHtml(m(msg("Use at your own risk. Tomé Vardasca’s liability is limited."))),
     termsLabel: escapeHtml(m(msg("Terms of Service"))),
     guideLabel: escapeHtml(m(msg("Custom frontend guide"))),
     cancel: escapeHtml(m(msg("Cancel"))),

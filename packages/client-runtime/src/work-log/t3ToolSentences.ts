@@ -598,7 +598,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Create\nCreating\nCreated\nT3 threads",
+    "Create\nCreating\nCreated\nTome threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -632,7 +632,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "List\nListing\nListed\nT3 threads",
+    "List\nListing\nListed\nTome threads",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -1533,7 +1533,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Update\nUpdating\nUpdated\nT3 thread metadata",
+    "Update\nUpdating\nUpdated\nTome thread metadata",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -1992,7 +1992,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Write\nWriting\nWrote\nT3 feedback",
+    "Write\nWriting\nWrote\nTome feedback",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(
@@ -2009,7 +2009,7 @@ const T3_TOOL_SENTENCES: ReadonlyMap<string, T3ToolSentence> = new Map<string, T
     },
   ],
   [
-    "Search\nSearching\nSearched\nT3 tools",
+    "Search\nSearching\nSearched\nTome tools",
     {
       detail: ({ status }: { status: string }) =>
         msg`${select(

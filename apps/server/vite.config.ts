@@ -4,6 +4,7 @@ import * as NodeFS from "node:fs";
 // oxlint-disable-next-line effecttsgo/node-builtin-import -- tsdown needs the asset path when it reads this config.
 import * as NodePath from "node:path";
 import { defineConfig, mergeConfig } from "vite-plus";
+import { configDefaults } from "vite-plus/test/config";
 
 import baseConfig from "../../vite.config.ts";
 import { loadRepoEnv } from "../../scripts/lib/public-config.ts";
@@ -20,6 +21,19 @@ import {
 } from "../../scripts/lib/cli-external-packages.ts";
 
 export { shouldBundleCliDependency };
+
+/** Suites for remote access and upload features this local-only build refuses to run. */
+const REMOVED_FEATURE_TESTS = [
+  "src/cli/connect.test.ts",
+  "src/cli/environment.test.ts",
+  "src/cli/pair.test.ts",
+  "src/cli/triage.test.ts",
+  "src/cli/up.connect.test.ts",
+  "src/cli/up.test.ts",
+  "src/cloud/CloudLink.lifecycle.test.ts",
+  "src/cloud/CloudLink.test.ts",
+  "src/cloud/ManagedEndpointRuntime.test.ts",
+];
 
 const sourceDir = NodePath.join(import.meta.dirname, "src");
 const serverAssets = Object.fromEntries(
@@ -224,6 +238,7 @@ export default mergeConfig(
     test: {
       // Parallel sqlite/git/worktree/orchestration tests introduce load-sensitive flakes.
       fileParallelism: false,
+      exclude: [...configDefaults.exclude, ...REMOVED_FEATURE_TESTS],
       sequence: { sequencer: WeightedShardSequencer },
       setupFiles: [
         "./src/testUtils/gitConfig.setup.ts",

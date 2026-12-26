@@ -573,20 +573,6 @@ const resolvePrimaryStartConfig = Effect.fn("desktop.backendConfiguration.resolv
 
     return {
       executablePath: process.execPath,
-      ...(backendExposure.tailscaleServeEnabled
-        ? {
-            embeddedTailnet: {
-              executable: environment.path.join(
-                environment.resourcesPath,
-                "resource-monitor",
-                "tome-tailnet",
-              ),
-              home: environment.baseDir,
-              port: backendExposure.port,
-              https: backendExposure.tailscaleServePort,
-            },
-          }
-        : {}),
       // Packaged builds have a separate cache; --require prevents cache settings leaking to provider subprocesses.
       args: [
         ...(environment.isPackaged ? ["--require", environment.compileCachePath] : []),

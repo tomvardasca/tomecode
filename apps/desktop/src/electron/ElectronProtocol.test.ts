@@ -29,6 +29,7 @@ vi.mock("electron", () => ({
 }));
 
 import * as ElectronProtocol from "./ElectronProtocol.ts";
+import * as DesktopEnvironment from "../app/DesktopEnvironment.ts";
 import * as DesktopCustomFrontend from "../app/DesktopCustomFrontend.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
@@ -39,6 +40,11 @@ const layerProtocol = ElectronProtocol.layer.pipe(Layer.provide(NodeServices.lay
 const frontendLayer = (settings = DesktopAppSettings.layerTest()) =>
   DesktopCustomFrontend.layer.pipe(
     Layer.provideMerge(settings),
+    Layer.provideMerge(
+      Layer.succeed(DesktopEnvironment.DesktopEnvironment, {
+        isPackaged: false,
+      } as DesktopEnvironment.DesktopEnvironment["Service"]),
+    ),
     Layer.provideMerge(
       Layer.mock(DesktopWindow.DesktopWindow, { runMainContentsCommand: () => Effect.void }),
     ),
@@ -306,15 +312,15 @@ describe("ElectronProtocol", () => {
           assert.equal(yield* Effect.promise(() => response.text()), "ok");
           assert.include(
             response.headers.get("content-security-policy") ?? "",
-            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://clerk.t3.codes https://challenges.cloudflare.com",
+            "script-src 'self' 'unsafe-inline' 'wasm-unsafe-eval' https://clerk.t3.codes; connect-src",
           );
           assert.include(
             response.headers.get("content-security-policy") ?? "",
-            "connect-src 'self' blob: http: https: ws: wss:",
+            "connect-src 'self' blob: http://127.0.0.1:* http://localhost:* ws://127.0.0.1:* ws://localhost:*",
           );
           assert.include(
             response.headers.get("content-security-policy") ?? "",
-            "img-src 'self' t3code-dev: blob: data: http: https:",
+            "img-src 'self' t3code-dev: blob: data: http://127.0.0.1:* http://localhost:*",
           );
           assert.include(
             response.headers.get("content-security-policy") ?? "",

@@ -1,4 +1,3 @@
-import { embeddedTailnet, isTailnetPairingLink } from "../native/tailnet";
 import * as Dialog from "../components/ui/Dialog";
 import { errorDisplayMessage } from "@t3tools/client-runtime/errors";
 import { useAtomValue } from "@effect/atom-react";
@@ -63,12 +62,6 @@ export async function pairEnvironment(
   expectedEnvironmentId?: EnvironmentId,
 ): Promise<PairingOutcome> {
   const m = await getMessages();
-  if (embeddedTailnet && !isTailnetPairingLink(pairingUrl)) {
-    return {
-      ok: false,
-      error: m(msg("Use the HTTPS pairing link ending in .ts.net from your Mac.")),
-    };
-  }
   const result = await runAtomCommand(
     appAtomRegistry,
     connectPairingUrlCommand,

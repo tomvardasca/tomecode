@@ -1,8 +1,10 @@
 # Custom frontends on desktop
 
+Installed builds of Tomecode do not load custom frontends. See [security restrictions](./remote-access.md). This page applies only to development builds.
+
 Try an agent’s UI changes in your everyday Tomecode window, or use a build of your own fork. Switching frontends reloads the window. Your servers and running agents keep working, and the desktop app keeps its connections and preferences. Save any unsent work first.
 
-> **Only use code you trust.** A custom frontend runs with your desktop permissions. It can read conversations, access connected environments and run commands. That includes changes made later by agents and other contributors. Use custom frontends at your own risk. See the [limits on T3 Tools’ liability](https://t3.codes/terms-of-service#liability).
+> **Only use code you trust.** A custom frontend runs with your desktop permissions. It can read conversations, access connected environments and run commands. That includes changes made later by agents and other contributors. Use custom frontends at your own risk.
 
 ## Watch your agent’s edits live
 

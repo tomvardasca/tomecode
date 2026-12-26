@@ -66,7 +66,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
         organization: "Example Corp",
         supportUrl: "https://it.example/t3",
         lockedSettings: ["storageCleanup.logsAfterDays", "simlockDeviceHosts"],
-        limits: { linkedEnvironments: false, mcpGateway: false },
+        limits: { connect: false, linkedEnvironments: false, mcpGateway: false },
       });
     }),
   );
@@ -136,6 +136,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
         }),
       );
       assert.deepEqual(policy.summary?.limits, {
+        connect: false,
         webhookTasks: false,
         telemetry: true,
         previewTunnel: false,
@@ -255,7 +256,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
         }),
       );
       const { providers, ...limits } = policy.summary?.limits ?? {};
-      assert.deepEqual(limits, { maxRuntimeMode: "auto-accept-edits" });
+      assert.deepEqual(limits, { connect: false, maxRuntimeMode: "auto-accept-edits" });
       // Under a ceiling, each driver's launch configuration is the administrator's.
       assert.deepEqual(providers?.lockedInstanceFields?.[ProviderDriverKind.make("claudeAgent")], [
         "config.binaryPath",
@@ -449,6 +450,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
         }),
       );
       assert.deepEqual<unknown>(policy.summary?.limits, {
+        connect: false,
         providers: {
           allowedDrivers: ["claudeAgent", "codex"],
           lockedInstanceFields: {
@@ -505,7 +507,7 @@ it.layer(layerPolicy)("ManagedPolicy.load", (it) => {
         };
         const policy = yield* loadFrom(JSON.stringify({ ...base, limits: { updates } }));
         const { feedUrl: _feedUrl, ...clientUpdates } = updates;
-        assert.deepEqual(policy.summary?.limits, { updates: clientUpdates });
+        assert.deepEqual(policy.summary?.limits, { connect: false, updates: clientUpdates });
         for (const invalid of [
           { mode: "auto", feedUrl: "http://updates.example/t3" },
           { mode: "manual" },

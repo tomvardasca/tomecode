@@ -1000,17 +1000,17 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
   };
 
   const tailscaleEnabled = desktopServerExposureState?.tailscaleServeEnabled === true;
-  const canSetUpTailscaleServe = supportsRemoteAccess("embedded-tailscale");
+  const canSetUpTailscaleServe = supportsRemoteAccess("external-tailscale");
   const renderTailscaleRow = () => (
     <SettingsRow
-      title={gt`Embedded Tailscale HTTPS`}
+      title={searchableSetting("tailscale-https").title}
       description={
         tailscaleHttpsEndpoint?.status === "available"
           ? tailscaleHttpsEndpoint.httpBaseUrl
           : tailscaleEnabled
-            ? gt`Finish signing in through your browser, then reopen Sharing & access. Enable HTTPS certificates in Tailscale DNS if needed.`
+            ? gt`Not connected`
             : canSetUpTailscaleServe
-              ? gt`Connect only Tomecode to your tailnet. No separate Mac VPN client is required.`
+              ? gt`Use Tailscale Serve to expose this backend through a MagicDNS HTTPS URL.`
               : gt`Start Tailscale to set up HTTPS access through MagicDNS.`
       }
       control={
@@ -1265,12 +1265,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
               <>
                 {supportsRemoteAccess("lan") && renderNetworkAccessRow()}
                 {renderEndpointRows()}
-                {renderTailscaleRow()}
-                {tailscaleEnabled && (
-                  <Button variant="outline" size="sm" onClick={refreshDesktopNetworkAccessState}>
-                    <T>Refresh Tailscale status</T>
-                  </Button>
-                )}
+                {canSetUpTailscaleServe && renderTailscaleRow()}
                 {renderWslRow()}
               </>
             ) : canManageLocalBackend ? (
@@ -1499,10 +1494,7 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                   <T>Disable Tailscale HTTPS?</T>
                 </AlertDialogTitle>
                 <AlertDialogDescription>
-                  <T>
-                    Tomecode will stop its embedded Tailscale connection and restart the local
-                    backend.
-                  </T>
+                  <T>Tomecode will restart the local backend without Tailscale Serve.</T>
                 </AlertDialogDescription>
               </AlertDialogHeader>
               <AlertDialogFooter>
@@ -1543,9 +1535,8 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
                 </DialogTitle>
                 <DialogDescription>
                   <T>
-                    Tomecode will restart the local backend and join your tailnet as a separate
-                    device. Complete sign-in in your browser. Only paired devices can control
-                    Tomecode.
+                    Tomecode will restart the local backend with Tailscale Serve enabled and ask
+                    Tailscale to proxy HTTPS traffic to this backend.
                   </T>
                 </DialogDescription>
               </DialogHeader>
@@ -1661,16 +1652,18 @@ This forgets its pairing, credentials, and cached threads here. Switch it off in
               <ServerUpdatesAction targets={savedServerUpdateTargets} variant="ghost-muted" />
             ) : null}
             {/* Actions on several machines at once, such as linking several, go here. */}
-            <AddEnvironmentDialog
-              key={addPrefill?.environmentId ?? "any"}
-              open={addBackendDialogOpen || addPrefill !== null}
-              prefill={addPrefill}
-              routeTarget={routeTarget}
-              error={savedBackendError}
-              savedEnvironments={savedEnvironments}
-              onOpenChange={handleAddBackendDialogOpenChange}
-              onErrorChange={setSavedBackendError}
-            />
+            {supportsRemoteAccess("lan") ? (
+              <AddEnvironmentDialog
+                key={addPrefill?.environmentId ?? "any"}
+                open={addBackendDialogOpen || addPrefill !== null}
+                prefill={addPrefill}
+                routeTarget={routeTarget}
+                error={savedBackendError}
+                savedEnvironments={savedEnvironments}
+                onOpenChange={handleAddBackendDialogOpenChange}
+                onErrorChange={setSavedBackendError}
+              />
+            ) : null}
           </div>
         }
       >

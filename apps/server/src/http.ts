@@ -646,6 +646,8 @@ export const layerBrowserApiCors = Layer.unwrap(
     // Credentialed dev requests need explicit Vite/Electron origins; originless desktop/native
     // requests and packaged servers use the non-credentialed wildcard.
     const wildcardCors = HttpMiddleware.cors({
+      // Only the app's own window may read responses; any other web page is refused.
+      allowedOrigins: DESKTOP_RENDERER_ORIGINS,
       allowedMethods: browserApiCorsAllowedMethods,
       allowedHeaders: browserApiCorsAllowedHeaders,
       exposedHeaders: browserApiCorsExposedHeaders,

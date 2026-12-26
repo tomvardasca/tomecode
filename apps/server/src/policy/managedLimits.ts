@@ -236,7 +236,7 @@ export const checkServerReachability = Effect.fn("managedLimits.checkServerReach
         : refuse(policy, AUTH_POLICY_ACTION[input.authPolicy]);
     }
     if (input.tailscaleServeEnabled && !supportsRemoteAccess("external-tailscale"))
-      return yield* refuseRemoteClients(policy, "use embedded Tailscale in Tomecode settings");
+      return yield* refuseRemoteClients(policy, "so Tailscale Serve cannot be turned on");
     if (!supportsRemoteAccess("lan") && !loopbackBindAddress(input.host))
       return yield* cannotListen();
     if (allowsRemoteClients(policy)) return input.host ?? "127.0.0.1";

@@ -405,10 +405,14 @@ export const make = Effect.gen(function* () {
             accelerator: environment.platform === "darwin" ? "Alt+Command+I" : "Ctrl+Shift+I",
             click: mainContentsClick("toggleDevTools"),
           },
-          {
-            label: m(msg("Use Custom Frontend…")),
-            click: () => runMenuEffect("use-custom-frontend", chooseFrontend),
-          },
+          ...(environment.isPackaged
+            ? []
+            : [
+                {
+                  label: m(msg("Use Custom Frontend…")),
+                  click: () => runMenuEffect("use-custom-frontend", chooseFrontend),
+                },
+              ]),
           ...(source
             ? [
                 { label: source.replaceAll("&", "&&"), enabled: false },

@@ -8,14 +8,9 @@ import {
 } from "@t3tools/contracts/auth";
 import { EnvironmentId } from "@t3tools/contracts/baseSchemas";
 import { EnvironmentHttpApi } from "@t3tools/contracts/environmentHttp";
-import {
-  RelayEnvironmentLinkProofPayload,
-  type RelayLinkProofRequest,
-} from "@t3tools/contracts/relay";
+import { type RelayLinkProofRequest } from "@t3tools/contracts/relay";
 import * as Effect from "effect/Effect";
-import * as TestClock from "effect/testing/TestClock";
 import * as Layer from "effect/Layer";
-import * as Schema from "effect/Schema";
 import * as Stream from "effect/Stream";
 import * as HttpClient from "effect/http/HttpClient";
 import * as HttpServer from "effect/http/HttpServer";
@@ -25,7 +20,6 @@ import * as HttpRouter from "effect/http/HttpRouter";
 import * as HttpApi from "effect/http-api/HttpApi";
 import * as HttpApiBuilder from "effect/http-api/HttpApiBuilder";
 import * as NetAddress from "effect/net/NetAddress";
-import { decodeRelayJwt, RELAY_LINK_PROOF_TYP, verifyRelayJwt } from "@t3tools/shared/relayJwt";
 
 import * as EnvironmentKeys from "./environmentKeys.ts";
 import * as EnvironmentAuth from "../auth/EnvironmentAuth.ts";
@@ -56,7 +50,6 @@ const proofRequest: RelayLinkProofRequest = {
   },
   origin: { localHttpHost: "127.0.0.1", localHttpPort: 3773 },
 };
-const decodeLinkProofPayload = Schema.decodeUnknownEffect(RelayEnvironmentLinkProofPayload);
 
 class LinkProofTestApi extends HttpApi.make("environment").add(
   EnvironmentHttpApi.groups.auth,
@@ -190,48 +183,6 @@ const linkProofClient = Effect.gen(function* () {
 });
 
 describe("link proof over a non-loopback transport", () => {
-  it.effect(
-    "signs this server's loopback origin for a remote client allowed to configure the relay",
-    () =>
-      Effect.gen(function* () {
-        const { post, exchange } = yield* linkProofClient;
-        const admin = yield* exchange(DESKTOP_BOOTSTRAP_TOKEN);
-        const paired = yield* post(
-          "/api/auth/pairing-token",
-          { scopes: ["relay:read", "relay:configure"] },
-          { authorization: `Bearer ${admin}` },
-        );
-        expect(paired.status).toBe(200);
-        const { credential } = (yield* responseJson(paired)) as { credential: string };
-        const token = yield* exchange(credential);
-        // The caller's origin and forwarding headers must not steer the tunnel elsewhere.
-        const response = yield* post(
-          "/api/connect/link-proof",
-          { ...proofRequest, origin: { localHttpHost: "172.24.162.233", localHttpPort: 5432 } },
-          { authorization: `Bearer ${token}`, "x-forwarded-host": "evil.example.test" },
-        );
-        expect(response.status).toBe(200);
-        expect(response.headers.get("cache-control")).toBe("no-store");
-        const proof = (yield* responseJson(response)) as string;
-        const unverified = yield* decodeRelayJwt(proof).pipe(
-          Effect.flatMap(decodeLinkProofPayload),
-        );
-        yield* TestClock.setTime(unverified.iat * 1_000);
-        const verified = yield* verifyRelayJwt(RelayEnvironmentLinkProofPayload, {
-          publicKey: unverified.environmentPublicKey,
-          token: proof,
-          typ: RELAY_LINK_PROOF_TYP,
-          issuer: "t3-env:wsl-environment",
-          audience: proofRequest.relayIssuer,
-        });
-        expect(verified).toMatchObject({
-          origin: { localHttpHost: "127.0.0.1", localHttpPort: 3773 },
-          endpoint: proofRequest.endpoint,
-          challenge: proofRequest.challenge,
-        });
-      }).pipe(Effect.provide(NodeCrypto.layerSignature)),
-  );
-
   it.effect("offers Turn on to any session allowed to configure the relay", () =>
     Effect.gen(function* () {
       const { post, exchange, linkableHere } = yield* linkProofClient;
@@ -262,22 +213,6 @@ describe("link proof over a non-loopback transport", () => {
         requiredScope: "relay:write",
         requiredPermission: "relay:configure",
       });
-    }),
-  );
-
-  it.effect("allows relay writers to set preferences without creating a link", () =>
-    Effect.gen(function* () {
-      const { post, exchange } = yield* linkProofClient;
-      const path = "/api/connect/live-activity-preference";
-      const payload = { liveActivitiesEnabled: true };
-      const readToken = yield* exchange(DESKTOP_BOOTSTRAP_TOKEN, "relay:read");
-      const denied = yield* post(path, payload, { authorization: `Bearer ${readToken}` });
-      expect(denied.status).toBe(403);
-
-      const writeToken = yield* exchange(DESKTOP_BOOTSTRAP_TOKEN, "relay:write");
-      const unlinked = yield* post(path, payload, { authorization: `Bearer ${writeToken}` });
-      expect(unlinked.status).toBe(200);
-      expect(yield* responseJson(unlinked)).toEqual({ ok: false });
     }),
   );
 

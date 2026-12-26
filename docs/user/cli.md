@@ -27,10 +27,10 @@ See [Install Tomecode](./install.md#command-line) for installation.
 
 ## Threads, projects, and workflows
 
-| Command       | Description                                                                                                                                                                                                                                                 |
-| ------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Command             | Description                                                                                                                                                                                                                                                 |
+| ------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | `tomecode thread`   | Script threads on the host (`start`, `send`, `show`, `configure`, `settle`, `unsettle`, `list`; supports `--wait`, `--json`, `--worktree`, `--local`, `--provider`, `--model`, `--option`). See [Host scripts](./outside-agents.md#host-scripts-t3-thread). |
-| `tomecode project`  | Manage projects on the host (e.g. `tomecode project add <path> --track <folder>`).                                                                                                                                                                                |
+| `tomecode project`  | Manage projects on the host (e.g. `tomecode project add <path> --track <folder>`).                                                                                                                                                                          |
 | `tomecode workflow` | Start and steer durable workflows (`start`, `list`, `show`, `resume`, `cancel`, `questions`, `signal`, `withdraw`, `hooks`, `store`). See [Workflows](./workflows.md).                                                                                      |
 
 ## Environments, auth, themes, and policy

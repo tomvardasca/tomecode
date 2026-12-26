@@ -1438,14 +1438,6 @@ ${associatedDomains}
     <true/>
     <key>com.apple.security.cs.disable-library-validation</key>
     <true/>
-    <key>com.apple.security.automation.apple-events</key>
-    <true/>
-    <!-- The hardened runtime denies camera and microphone to the app and every
-         child process, with no prompt, unless the app claims these. Terminals
-         and coding agents inherit the app's TCC identity, so without these a
-         command like ffmpeg or imagesnap gets silent access-denied. -->
-    <key>com.apple.security.device.camera</key>
-    <true/>
     <key>com.apple.security.device.audio-input</key>
     <true/>
   </dict>
@@ -3000,7 +2992,6 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       ...DESKTOP_EXTRA_RESOURCES,
       ...(platform === "linux" ? LINUX_CAPTURE_EXTRA_RESOURCES : []),
       ...(platform === "linux" ? LINUX_BROWSER_SECRET_EXTRA_RESOURCES : []),
-      ...(platform === "mac" ? MAC_APPLE_SPEECH_EXTRA_RESOURCES : []),
       ...(platform === "win" ? WINDOWS_SERVER_EXTRA_RESOURCES : []),
       ...(platform === "win" && wslRuntimeBundled ? WSL_RUNTIME_EXTRA_RESOURCES : []),
     ],
@@ -3026,6 +3017,12 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
     const path = yield* Path.Path;
     const repoRoot = yield* RepoRoot;
     buildConfig.afterPack = path.join(repoRoot, "scripts/macos-after-pack.ts");
+    // The MIT license requires its notice to ship with every copy.
+    buildConfig.extraResources = [
+      ...DESKTOP_EXTRA_RESOURCES,
+      ...MAC_APPLE_SPEECH_EXTRA_RESOURCES,
+      { from: path.join(repoRoot, "LICENSE"), to: "LICENSE" },
+    ];
     buildConfig.mac = {
       target: target === "dmg" ? [target, "zip"] : [target],
       icon: "icon.icns",
@@ -3033,46 +3030,13 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       extendInfo: {
         // macOS 26 offers Messages/Mail codes in every text field unless opted out.
         NSAutoFillRequiresTextContentTypeForOneTimeCodeOnMac: true,
-        NSLocalNetworkUsageDescription:
-          "Tomecode connects to devices on your local network for remote environments and commands run by terminals and coding agents.",
-        NSCalendarsUsageDescription:
-          "Commands you run in Tomecode may need access to your calendars.",
-        NSCalendarsFullAccessUsageDescription:
-          "Commands you run in Tomecode may need to read and write your calendar events.",
-        NSCalendarsWriteOnlyAccessUsageDescription:
-          "Commands you run in Tomecode may need to add events to your calendars.",
         NSScreenCaptureUsageDescription:
           "Tomecode captures the active window when you use the window capture shortcut.",
-        NSCameraUsageDescription:
-          "Tomecode lets commands run by terminals and coding agents use the camera.",
-        NSMicrophoneUsageDescription:
-          "Tomecode lets commands run by terminals and coding agents use the microphone.",
-        NSAppleEventsUsageDescription:
-          "Tomecode lets commands run by terminals and coding agents control other apps.",
+        NSMicrophoneUsageDescription: "Tomecode records your dictation when you start it.",
         NSSpeechRecognitionUsageDescription:
           "Tomecode transcribes your dictation on this Mac when you choose Apple Speech.",
-        // macOS lists an app under Default web browser only when it opens web
-        // pages as documents as well as http and https links (see protocols).
-        CFBundleDocumentTypes: [
-          {
-            CFBundleTypeName: "Web page",
-            CFBundleTypeRole: "Viewer",
-            LSHandlerRank: "Alternate",
-            LSItemContentTypes: ["public.html", "public.xhtml"],
-          },
-        ],
       },
-      protocols: [
-        {
-          name: "Tomecode",
-          schemes: ["t3code", "t3code-dev"],
-        },
-        {
-          name: "Web site URL",
-          schemes: ["http", "https"],
-          role: "Viewer",
-        },
-      ],
+      // No URL schemes: a web page must not be able to open the app with input of its choosing.
       ...(signed ? { sign: path.join(repoRoot, "scripts/sign-macos.ts") } : {}),
       ...(macPasskeySigning
         ? {
@@ -3114,7 +3078,7 @@ export const createBuildConfig = Effect.fn("createBuildConfig")(function* (
       icon: "icons",
       category: "Development",
       synopsis: "Desktop GUI for coding agents",
-      maintainer: "T3 Tools <hello@t3.codes>",
+      maintainer: "Tomé Vardasca <tomvardasca@users.noreply.github.com>",
       protocols: [
         {
           name: "Tomecode",
@@ -4147,22 +4111,6 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     arch: options.arch,
     verbose: options.verbose,
   });
-  if (options.platform === "mac") {
-    const out = path.join(stageResourcesDir, "resource-monitor", "tome-tailnet");
-    yield* fs.makeDirectory(path.join(stageResourcesDir, "resource-monitor"), { recursive: true });
-    yield* runCommand(
-      ChildProcess.make(
-        "go",
-        ["build", "-tags", "ts_omit_logtail", "-trimpath", "-ldflags=-s -w", "-o", out, "."],
-        {
-          cwd: path.join(repoRoot, "native/tome-tailnet"),
-          env: { GOARCH: options.arch === "arm64" ? "arm64" : "amd64" },
-          extendEnv: true,
-        },
-      ),
-      { label: "build embedded Tailscale", verbose: options.verbose },
-    );
-  }
   if (options.platform === "linux") {
     for (const backend of ["kde", "hyprland"] as const)
       yield* stageLinuxCaptureHelper({
@@ -4270,10 +4218,10 @@ const buildDesktopArtifactUnlocked = Effect.fn("buildDesktopArtifactUnlocked")(f
     private: true,
     packageManager: rootPackageJson.packageManager,
     description:
-      "Tomecode is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Connect from desktop, web, or mobile to continue working remotely.",
+      "Tomecode is an open-source desktop app for coding agents. Work with your existing agent subscriptions, review code changes, and run commands in your projects. Runs only on this Mac, with no remote access.",
     license: "MIT",
-    homepage: "https://t3.codes",
-    author: "T3 Tools",
+    homepage: "https://github.com/tomvardasca/tomecode",
+    author: "Tomé Vardasca",
     main: "apps/desktop/dist-electron/boot.cjs",
     build: yield* createBuildConfig(
       options.platform,

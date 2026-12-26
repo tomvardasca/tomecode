@@ -15,6 +15,8 @@ import * as Sink from "effect/Sink";
 import * as Stream from "effect/Stream";
 import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
+import { ProviderDriverKind } from "@t3tools/contracts/providerInstance";
+import { withLocalOnlyPolicy } from "./remoteAccessPolicy.ts";
 import * as HostProcess from "./HostProcess.ts";
 
 import {
@@ -125,7 +127,7 @@ const read = (
   registry: RegistryAnswer = {},
 ) =>
   readManagedPolicy(platform).pipe(
-    Effect.map((found) => found?.source),
+    Effect.map((found) => found.source),
     Effect.catchTags({
       ManagedPolicyFileError: (error) => Effect.succeed(`error: ${error.reason}`),
     }),
@@ -173,7 +175,7 @@ describe("readManagedPolicy", () => {
         yield* read("darwin", { [managedPolicyPath("darwin")]: typo }),
         '["limits"]["maxRuntimeMod"]',
       );
-      assert.isUndefined(yield* read("darwin", {}));
+      assert.equal(yield* read("darwin", {}), "built-in");
       assert.include(
         yield* read("darwin", { ...profile, ...file }, plutil),
         "deploy the policy one way",
@@ -196,7 +198,7 @@ describe("readManagedPolicy", () => {
         const json = policyKey([text("Policy", policy)]);
 
         assert.equal(yield* win32({}, json), WINDOWS_POLICY_KEY);
-        assert.isUndefined(yield* win32({}, {}));
+        assert.equal(yield* win32({}, {}), "built-in");
         assert.equal(yield* win32(file, {}), managedPolicyPath("win32"));
         assert.include(yield* win32(file, json), "deploy the policy one way");
         // A read that fails, here access denied, is not read as no policy, file or not.
@@ -237,7 +239,7 @@ describe("readManagedPolicy", () => {
       const organization = text("Organization", "Société 日本 ✓");
       const document = (registry: RegistryAnswer) =>
         readManagedPolicy("win32", ["codex", "claudeAgent"]).pipe(
-          Effect.map((found): unknown => found?.document),
+          Effect.map((found): unknown => found.document),
           Effect.catchTags({
             ManagedPolicyFileError: (error) => Effect.succeed(`error: ${error.reason}`),
           }),
@@ -267,7 +269,7 @@ describe("readManagedPolicy", () => {
             },
           ),
         ),
-        {
+        withLocalOnlyPolicy({
           schemaVersion: 1,
           organization: "Société 日本 ✓",
           settings: { enableAgentBrowserAccess: { value: false, locked: true } },
@@ -276,9 +278,13 @@ describe("readManagedPolicy", () => {
             telemetry: false,
             updates: { mode: "off", allowNightly: true },
             clients: ["desktop", "local-browser", "remote"],
-            providers: { allowedDrivers: ["codex", "claudeAgent", "UnknownDriver"] },
+            providers: {
+              allowedDrivers: ["codex", "claudeAgent", "UnknownDriver"].map((driver) =>
+                ProviderDriverKind.make(driver),
+              ) as [ProviderDriverKind, ...ProviderDriverKind[]],
+            },
           },
-        },
+        }),
       );
 
       // Disabling a policy leaves each checkbox's falseValue behind; it restricts nothing.
@@ -300,17 +306,22 @@ describe("readManagedPolicy", () => {
             disabledGroups,
           ),
         ),
-        { schemaVersion: 1, organization: "Société 日本 ✓", limits: { telemetry: false } },
+        withLocalOnlyPolicy({
+          schemaVersion: 1,
+          organization: "Société 日本 ✓",
+          limits: { telemetry: false },
+        }),
       );
       // With nothing else configured, that is no policy rather than one missing Organization.
-      assert.isUndefined(
+      assert.deepStrictEqual(
         yield* document(
           policyKey([dword("AllowedDrivers", 0)], {
             AllowedDrivers: disabledGroups.AllowedDrivers,
           }),
         ),
+        withLocalOnlyPolicy(undefined),
       );
-      assert.isUndefined(yield* document(policyKey([])));
+      assert.deepStrictEqual(yield* document(policyKey([])), withLocalOnlyPolicy(undefined));
 
       // Anything the template does not write fails closed rather than being ignored.
       for (const [registry, reason] of [

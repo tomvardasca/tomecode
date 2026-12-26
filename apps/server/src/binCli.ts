@@ -358,6 +358,23 @@ function subcommandsToLoad(args: ReadonlyArray<string>): "all" | ReadonlySet<str
     : new Set(args);
 }
 
+/** Remote access, background serving, self-update and data upload have no commands here. */
+const REMOVED_COMMANDS: ReadonlySet<string> = new Set([
+  "connect",
+  "environment",
+  "feedback",
+  "install",
+  "mcp",
+  "pair",
+  "serve",
+  "service",
+  "triage",
+  "up",
+  "update",
+  "workflow",
+  "__ssh-helper",
+]);
+
 async function buildCli({
   cloudEnabled = hasCloudPublicConfig,
   args,
@@ -366,7 +383,7 @@ async function buildCli({
   readonly args?: ReadonlyArray<string>;
 } = {}) {
   const entries = makeSubcommandEntries(cloudEnabled).filter(
-    (entry) => !["connect", "up", "__ssh-helper"].includes(entry.name),
+    (entry) => !REMOVED_COMMANDS.has(entry.name),
   );
   const selection = args === undefined ? "all" : subcommandsToLoad(args);
 
@@ -386,9 +403,7 @@ async function buildCli({
   );
 
   return Command.make("tomecode", { ...sharedServerCommandFlags }).pipe(
-    Command.withDescription(
-      "Run Tomecode in this terminal and open it in your browser. To use it from your other devices, run `tomecode up`.",
-    ),
+    Command.withDescription("Manage the local Tomecode desktop app."),
     Command.withHandler((flags) =>
       Effect.promise(() => import("./cli/serverCommand.ts")).pipe(
         Effect.flatMap(({ runDefaultServerCommand }) => runDefaultServerCommand(flags)),

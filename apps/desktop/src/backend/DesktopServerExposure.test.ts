@@ -31,16 +31,6 @@ const lanNetworkInterfaces: DesktopNetworkInterfaces.NetworkInterfaces = {
   ],
 };
 
-const tailnetNetworkInterfaces: DesktopNetworkInterfaces.NetworkInterfaces = {
-  tailscale0: [
-    {
-      address: "100.90.1.2",
-      family: "IPv4",
-      internal: false,
-    },
-  ],
-};
-
 function layerMockSpawner(statusJson: string | (() => string) = "{}", onSpawn?: () => void) {
   return Layer.succeed(
     ChildProcessSpawner.ChildProcessSpawner,
@@ -152,27 +142,6 @@ const withHarness = <A, E, R>(
   }).pipe(Effect.provide(Layer.mergeAll(NodeServices.layer, NodeCrypto.layer)), Effect.scoped);
 
 describe("DesktopServerExposure", () => {
-  it.effect("serves a network that connects after launch without a restart", () => {
-    const networkInterfaces: Record<string, DesktopNetworkInterfaces.NetworkInterfaces[string]> =
-      {};
-    return withHarness(
-      networkInterfaces,
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        const settings = yield* DesktopAppSettings.DesktopAppSettings;
-        yield* settings.setServerExposureMode("network-accessible");
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-        assert.equal((yield* serverExposure.backendConfig).bindHost, "0.0.0.0");
-
-        Object.assign(networkInterfaces, lanNetworkInterfaces);
-
-        const state = yield* serverExposure.getState;
-        assert.equal(state.mode, "network-accessible");
-        assert.equal(state.endpointUrl, "http://192.168.1.20:4173");
-      }),
-    );
-  });
-
   it.effect("starts local-only, Serve off, when a managed policy keeps clients local", () =>
     withHarness(
       lanNetworkInterfaces,
@@ -208,7 +177,7 @@ describe("DesktopServerExposure", () => {
     ),
   );
 
-  it.effect("persists network-accessible mode and updates backend binding state", () =>
+  it.effect("stays on loopback when asked for network access or Tailscale Serve", () =>
     withHarness(
       lanNetworkInterfaces,
       Effect.gen(function* () {
@@ -218,262 +187,17 @@ describe("DesktopServerExposure", () => {
         yield* settings.load;
         yield* serverExposure.configureFromSettings({ port: 4173 });
 
-        const change = yield* serverExposure.setMode("network-accessible");
-        assert.equal(change.requiresRelaunch, true);
-        assert.deepEqual(change.state, {
-          mode: "network-accessible",
-          endpointUrl: "http://192.168.1.20:4173",
-          advertisedHost: "192.168.1.20",
+        yield* serverExposure.setMode("network-accessible");
+        yield* serverExposure.setTailscaleServeEnabled({ enabled: true });
+        assert.deepEqual(yield* serverExposure.getState, {
+          mode: "local-only",
+          endpointUrl: null,
+          advertisedHost: null,
           tailscaleServeEnabled: false,
           tailscaleServePort: 443,
         });
-
-        const backendConfig = yield* serverExposure.backendConfig;
-        assert.equal(backendConfig.bindHost, "0.0.0.0");
-        assert.equal(backendConfig.httpBaseUrl.href, "http://127.0.0.1:4173/");
-
-        const persisted = yield* settings.get;
-        assert.equal(persisted.serverExposureMode, "network-accessible");
+        assert.equal((yield* serverExposure.backendConfig).bindHost, "127.0.0.1");
       }),
     ),
-  );
-
-  it.effect("advertises the Wi-Fi or Ethernet address ahead of bridges and tunnels", () =>
-    withHarness(
-      {
-        bridge0: [{ address: "192.168.2.1", family: "IPv4", internal: false }],
-        utun4: [{ address: "10.8.0.2", family: "IPv4", internal: false }],
-        en0: [{ address: "192.168.1.20", family: "IPv4", internal: false }],
-      },
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-
-        const change = yield* serverExposure.setMode("network-accessible");
-        assert.equal(change.state.advertisedHost, "192.168.1.20");
-      }),
-    ),
-  );
-
-  it.effect("prefers a Hyper-V external switch over the Default Switch and WSL", () =>
-    withHarness(
-      {
-        "vEthernet (WSL)": [{ address: "172.24.48.1", family: "IPv4", internal: false }],
-        "vEthernet (Default Switch)": [{ address: "172.25.80.1", family: "IPv4", internal: false }],
-        "vEthernet (WSL (Hyper-V firewall))": [
-          { address: "172.24.144.1", family: "IPv4", internal: false },
-        ],
-        "vEthernet (External Switch)": [
-          { address: "192.168.1.147", family: "IPv4", internal: false },
-        ],
-      },
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-
-        const change = yield* serverExposure.setMode("network-accessible");
-        assert.equal(change.state.advertisedHost, "192.168.1.147");
-      }),
-    ),
-  );
-
-  it.effect("advertises a br-* host bridge only when no other LAN address exists", () =>
-    withHarness(
-      {
-        "br-3f2a1b4c5d6e": [{ address: "172.18.0.1", family: "IPv4", internal: false }],
-        "br-lan": [{ address: "192.168.10.20", family: "IPv4", internal: false }],
-      },
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-
-        const change = yield* serverExposure.setMode("network-accessible");
-        assert.equal(change.state.advertisedHost, "192.168.10.20");
-      }),
-    ),
-  );
-
-  it.effect("advertises the NIC ahead of an isolated br-* bridge listed first", () =>
-    withHarness(
-      {
-        "br-test": [{ address: "10.99.0.1", family: "IPv4", internal: false }],
-        en0: [{ address: "192.168.1.20", family: "IPv4", internal: false }],
-      },
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-
-        const change = yield* serverExposure.setMode("network-accessible");
-        assert.equal(change.state.advertisedHost, "192.168.1.20");
-      }),
-    ),
-  );
-
-  it.effect("skips RFC 2544 198.18.0.0/15 TUN adapters when advertising the LAN host", () =>
-    withHarness(
-      {
-        Mihomo: [{ address: "198.18.0.1", family: "IPv4", internal: false }],
-        Tailscale: [{ address: "100.111.91.102", family: "IPv4", internal: false }],
-        Ethernet: [{ address: "192.168.1.3", family: "IPv4", internal: false }],
-      },
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-
-        const change = yield* serverExposure.setMode("network-accessible");
-        assert.equal(change.state.advertisedHost, "192.168.1.3");
-        assert.equal(change.state.endpointUrl, "http://192.168.1.3:4173");
-      }),
-    ),
-  );
-
-  it.effect("advertises the current LAN address after the network changes", () => {
-    const networkInterfaces: Record<
-      string,
-      readonly DesktopNetworkInterfaces.DesktopNetworkInterfaceInfo[] | undefined
-    > = { ...lanNetworkInterfaces };
-
-    return withHarness(
-      networkInterfaces,
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-        yield* serverExposure.setMode("network-accessible");
-
-        networkInterfaces.en0 = [{ address: "10.0.0.5", family: "IPv4", internal: false }];
-
-        const state = yield* serverExposure.getState;
-        assert.equal(state.advertisedHost, "10.0.0.5");
-        assert.equal(state.endpointUrl, "http://10.0.0.5:4173");
-        const endpoints = yield* serverExposure.getAdvertisedEndpoints;
-        assert.deepEqual(
-          endpoints.map((endpoint) => endpoint.httpBaseUrl),
-          ["http://127.0.0.1:4173/", "http://10.0.0.5:4173/"],
-        );
-        assert.equal((yield* serverExposure.backendConfig).bindHost, "0.0.0.0");
-      }),
-    );
-  });
-
-  it.effect("persists tailscale serve preferences atomically and retries repeated enables", () =>
-    withHarness(
-      emptyNetworkInterfaces,
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        const settings = yield* DesktopAppSettings.DesktopAppSettings;
-
-        yield* settings.load;
-        yield* serverExposure.configureFromSettings({ port: 4173 });
-
-        const alreadyOff = yield* serverExposure.setTailscaleServeEnabled({
-          enabled: false,
-        });
-        assert.equal(alreadyOff.requiresRelaunch, false);
-
-        const changed = yield* serverExposure.setTailscaleServeEnabled({
-          enabled: true,
-          port: 8443,
-        });
-        assert.equal(changed.requiresRelaunch, true);
-        assert.equal(changed.state.tailscaleServeEnabled, true);
-        assert.equal(changed.state.tailscaleServePort, 8443);
-
-        const retried = yield* serverExposure.setTailscaleServeEnabled({
-          enabled: true,
-          port: 8443,
-        });
-        assert.equal(retried.requiresRelaunch, true);
-
-        const persisted = yield* settings.get;
-        assert.equal(persisted.tailscaleServeEnabled, true);
-        assert.equal(persisted.tailscaleServePort, 8443);
-      }),
-    ),
-  );
-
-  it.effect("keeps Tailscale-only hosts network-accessible", () =>
-    withHarness(
-      tailnetNetworkInterfaces,
-      Effect.gen(function* () {
-        const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-        const settings = yield* DesktopAppSettings.DesktopAppSettings;
-        yield* settings.setServerExposureMode("network-accessible");
-
-        const state = yield* serverExposure.configureFromSettings({ port: 4173 });
-        assert.equal(state.mode, "network-accessible");
-        assert.equal(state.advertisedHost, null);
-        assert.equal(state.endpointUrl, null);
-        assert.equal((yield* serverExposure.backendConfig).bindHost, "0.0.0.0");
-
-        const endpoints = yield* serverExposure.getAdvertisedEndpoints;
-        assert.deepEqual(
-          endpoints.map((endpoint) => [endpoint.reachability, endpoint.httpBaseUrl]),
-          [
-            ["loopback", "http://127.0.0.1:4173/"],
-            ["private-network", "http://100.90.1.2:4173/"],
-          ],
-        );
-      }),
-    ),
-  );
-
-  it.effect(
-    "refreshes Tailscale status when addresses change and caches unchanged addresses",
-    () => {
-      const networkInterfaces: Record<
-        string,
-        readonly DesktopNetworkInterfaces.DesktopNetworkInterfaceInfo[] | undefined
-      > = { ...lanNetworkInterfaces };
-      let statusJson = "{}";
-      let statusReads = 0;
-
-      return withHarness(
-        networkInterfaces,
-        Effect.gen(function* () {
-          const serverExposure = yield* DesktopServerExposure.DesktopServerExposure;
-          yield* serverExposure.configureFromSettings({ port: 4173 });
-          yield* serverExposure.setMode("network-accessible");
-
-          const initial = yield* serverExposure.getAdvertisedEndpoints;
-          assert.deepEqual(
-            initial.map((endpoint) => endpoint.httpBaseUrl),
-            ["http://127.0.0.1:4173/", "http://192.168.1.20:4173/"],
-          );
-          assert.equal(statusReads, 1);
-
-          for (const [address, dnsName] of [
-            ["100.90.1.2", "desktop.tail.ts.net"],
-            ["100.90.1.3", "desktop.other-tail.ts.net"],
-          ] as const) {
-            networkInterfaces.vpn0 = [{ address, family: "IPv4", internal: false }];
-            statusJson = JSON.stringify({
-              Self: { DNSName: `${dnsName}.`, TailscaleIPs: [address] },
-            });
-            const previousReads = statusReads;
-
-            const endpoints = yield* serverExposure.getAdvertisedEndpoints;
-            assert.deepEqual(
-              endpoints.map((endpoint) => endpoint.httpBaseUrl),
-              [
-                "http://127.0.0.1:4173/",
-                "http://192.168.1.20:4173/",
-                `http://${address}:4173/`,
-                `https://${dnsName}/`,
-              ],
-            );
-            assert.equal(statusReads, previousReads + 1);
-            assert.deepEqual(yield* serverExposure.getAdvertisedEndpoints, endpoints);
-            assert.equal(statusReads, previousReads + 1);
-          }
-        }),
-        {},
-        layerMockSpawner(
-          () => statusJson,
-          () => {
-            statusReads += 1;
-          },
-        ),
-      );
-    },
   );
 });

@@ -25,6 +25,7 @@ import * as ChildProcessSpawner from "effect/process/ChildProcessSpawner";
 
 import { writeFileStringAtomically } from "./atomicWrite.ts";
 import * as HostProcess from "./HostProcess.ts";
+import { withLocalOnlyPolicy } from "./remoteAccessPolicy.ts";
 import { redactConfiguredUrl, redactingEveryUrlParam } from "./httpObservability.ts";
 
 export class ManagedPolicyFileError extends Schema.TaggedError<ManagedPolicyFileError>()(
@@ -778,5 +779,9 @@ export const readManagedPolicy = Effect.fn("readManagedPolicy")(function* (
   }
   const found =
     platformPolicy ?? (file === undefined ? undefined : { source: filePath, document: file });
-  return found === undefined ? undefined : yield* resolveRemotePolicy(found, checkRemote, true);
+  const resolved =
+    found === undefined
+      ? { source: "built-in", document: undefined }
+      : yield* resolveRemotePolicy(found, checkRemote, true);
+  return { source: resolved.source, document: withLocalOnlyPolicy(resolved.document) };
 });

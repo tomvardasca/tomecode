@@ -1,5 +1,6 @@
 import { copyFile, removeStaleCopies } from "./methods/copyFile.ts";
 import { startFileDrag } from "./methods/fileDrag.ts";
+import { supportsRemoteAccess } from "@t3tools/shared/remoteAccessPolicy";
 import * as Effect from "effect/Effect";
 
 import { receiveProviderAuthCallback, cancelProviderAuthCallback } from "./methods/providerAuth.ts";
@@ -152,15 +153,17 @@ export const installDesktopIpcHandlers = Effect.fn("desktop.ipc.installHandlers"
   yield* ipc.handle(acknowledgeSnapShot);
   yield* ipc.handle(setConnectionCatalog);
 
-  yield* ipc.handle(discoverSshHosts);
-  yield* ipc.handle(resolveSshHost);
-  yield* ipc.handle(ensureSshEnvironment);
-  yield* ipc.handle(disconnectSshEnvironment);
-  yield* ipc.handle(releaseSshTunnelClaim);
-  yield* ipc.handle(fetchSshEnvironmentDescriptor);
-  yield* ipc.handle(bootstrapSshBearerSession);
-  yield* ipc.handle(fetchSshSessionState);
-  yield* ipc.handle(resolveSshPasswordPrompt);
+  if (supportsRemoteAccess("ssh")) {
+    yield* ipc.handle(discoverSshHosts);
+    yield* ipc.handle(resolveSshHost);
+    yield* ipc.handle(ensureSshEnvironment);
+    yield* ipc.handle(disconnectSshEnvironment);
+    yield* ipc.handle(releaseSshTunnelClaim);
+    yield* ipc.handle(fetchSshEnvironmentDescriptor);
+    yield* ipc.handle(bootstrapSshBearerSession);
+    yield* ipc.handle(fetchSshSessionState);
+    yield* ipc.handle(resolveSshPasswordPrompt);
+  }
 
   yield* ipc.handle(getServerExposureState);
   yield* ipc.handle(setServerExposureMode);

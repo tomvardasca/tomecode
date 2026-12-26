@@ -1,93 +1,25 @@
 {
-  "a296e790f9a214aa": [
-    "Passer à ",
-    [
-      "requestedApp"
-    ],
-    " ?"
-  ],
-  "0ce4afa127b42905": [
-    "Le changement fermera ",
-    [
-      "runningApp"
-    ],
-    ". Les commandes des terminaux locaux s’arrêteront et les agents en cours d’exécution pourraient être interrompus."
-  ],
-  "ca6445ddae9080f7": [
-    "Passer à ",
-    [
-      "requestedApp"
-    ]
-  ],
-  "a1f25b9eb19f653d": [
-    "Impossible de passer à ",
-    [
-      "requestedApp"
-    ]
-  ],
+  "a296e790f9a214aa": ["Passer à ", ["requestedApp"], " ?"],
+  "0ce4afa127b42905": ["Le changement fermera ", ["runningApp"], ". Les commandes des terminaux locaux s’arrêteront et les agents en cours d’exécution pourraient être interrompus."],
+  "ca6445ddae9080f7": ["Passer à ", ["requestedApp"]],
+  "a1f25b9eb19f653d": ["Impossible de passer à ", ["requestedApp"]],
   "e596d72661bcd5cc": "Vérifiez que l’application est toujours installée et que vous avez l’autorisation de l’ouvrir.",
-  "bc6141a0927f0417": [
-    "Après ce message, ",
-    [
-      "runningApp"
-    ],
-    " se fermera. Ouvrez ",
-    [
-      "requestedApp"
-    ],
-    " vous-même pour continuer."
-  ],
+  "bc6141a0927f0417": ["Après ce message, ", ["runningApp"], " se fermera. Ouvrez ", ["requestedApp"], " vous-même pour continuer."],
   "be9c862bf6362cf6": "Saisissez le chemin complet du dossier de compilation contenant index.html.",
   "2fcf62b16083c240": "Impossible d’enregistrer le choix de l’interface",
   "e65bbe9fcd576a10": "OK",
   "0d4569fb5cff90e0": "Recherche d’une version plus récente…",
-  "be924a534cb8ecc5": [
-    "La version ",
-    [
-      "version"
-    ],
-    " est disponible. Elle peut contenir un correctif."
-  ],
-  "72dea87608e4858d": [
-    "Mettre à jour vers ",
-    [
-      "version"
-    ]
-  ],
-  "6c20f0e321c37953": [
-    "Téléchargement de ",
-    [
-      "version"
-    ],
-    "."
-  ],
-  "c94fd55a1205c79a": [
-    "Téléchargement de ",
-    [
-      "version"
-    ],
-    " (",
-    [
-      "percent"
-    ],
-    " %)."
-  ],
+  "be924a534cb8ecc5": ["La version ", ["version"], " est disponible. Elle peut contenir un correctif."],
+  "72dea87608e4858d": ["Mettre à jour vers ", ["version"]],
+  "6c20f0e321c37953": ["Téléchargement de ", ["version"], "."],
+  "c94fd55a1205c79a": ["Téléchargement de ", ["version"], " (", ["percent"], " %)."],
   "542df728e6d87def": "Consultez la page des versions pour trouver une mise à jour.",
   "c53bda742e62e95f": "Ouvrir les versions",
   "2a1bb6d6e945a5e9": "Copier les détails",
   "36376190a4b2e0fa": "Quitter",
   "8ac85f6f6b935f15": "Le serveur n’a écrit aucune sortie.",
   "7ac6c5e098aabe51": "Le délai d’attente de wslpath a expiré sans réponse de WSL.",
-  "4b99117c06a10209": [
-    "Version ",
-    [
-      "version"
-    ],
-    ". Journaux : ",
-    [
-      "logDir"
-    ]
-  ],
+  "4b99117c06a10209": ["Version ", ["version"], ". Journaux : ", ["logDir"]],
   "4f12f349194f1c68": "Le backend WSL est toujours indisponible",
   "1d2cdba7f33a334f": "Le backend WSL n’a pas pu démarrer",
   "98f22d2462790e6b": "Désactiver l’environnement local ?",
@@ -105,105 +37,30 @@
   "8930286b4c6e67d8": "Aucune autorité de confiance n’a émis ce certificat.",
   "fafa28a9a0c86ad8": "Ce certificat ne correspond pas à cette adresse.",
   "534feb3050ddeb82": "Ce certificat a expiré ou n’est pas encore valide.",
-  "b5c3a0e2519a5be0": [
-    [
-      "origin"
-    ],
-    " veut utiliser votre caméra et votre micro"
-  ],
-  "b1ae3d5ae4066f18": [
-    [
-      "origin"
-    ],
-    " veut utiliser votre micro"
-  ],
-  "fae6dfa023d0a4a4": [
-    [
-      "origin"
-    ],
-    " veut utiliser votre caméra"
-  ],
+  "b5c3a0e2519a5be0": [["origin"], " veut utiliser votre caméra et votre micro"],
+  "b1ae3d5ae4066f18": [["origin"], " veut utiliser votre micro"],
+  "fae6dfa023d0a4a4": [["origin"], " veut utiliser votre caméra"],
   "c345d00924a92be1": "Ouvrir",
   "744985ab3a0d1e4e": "Annuler",
-  "7fbe6d61df6b59b8": [
-    "Ouvrir ce lien ",
-    [
-      "protocol"
-    ],
-    " ?"
-  ],
-  "e2bde7802b0fb8b2": [
-    "Une page du navigateur veut ouvrir une autre application :\n\n",
-    [
-      "url"
-    ]
-  ],
+  "7fbe6d61df6b59b8": ["Ouvrir ce lien ", ["protocol"], " ?"],
+  "e2bde7802b0fb8b2": ["Une page du navigateur veut ouvrir une autre application :\n\n", ["url"]],
   "c4e4ae0b8fe1b147": "Faire confiance et mémoriser",
-  "1c99bdb4ea717497": [
-    [
-      "host"
-    ],
-    " a un certificat non fiable"
-  ],
-  "cf80c5ce72c27154": [
-    "Délivré à : ",
-    [
-      "name"
-    ]
-  ],
-  "b6276c40af82225c": [
-    "Délivré par : ",
-    [
-      "name"
-    ]
-  ],
-  "d6aea91e5a2a33c0": [
-    "Valide : ",
-    [
-      "start"
-    ],
-    " – ",
-    [
-      "end"
-    ]
-  ],
-  "b6885e2f5a4dda1a": [
-    "Empreinte : ",
-    [
-      "fingerprint"
-    ]
-  ],
+  "1c99bdb4ea717497": [["host"], " a un certificat non fiable"],
+  "cf80c5ce72c27154": ["Délivré à : ", ["name"]],
+  "b6276c40af82225c": ["Délivré par : ", ["name"]],
+  "d6aea91e5a2a33c0": ["Valide : ", ["start"], " – ", ["end"]],
+  "b6885e2f5a4dda1a": ["Empreinte : ", ["fingerprint"]],
   "adb80c5e0028772a": "Faites-lui confiance uniquement si vous savez que ce certificat appartient au site. Effacer les cookies de ce profil de navigateur l’oublie.",
-  "08b5d738539b7463": [
-    "Impossible de faire confiance au certificat de ",
-    [
-      "host"
-    ]
-  ],
+  "08b5d738539b7463": ["Impossible de faire confiance au certificat de ", ["host"]],
   "68efd8afc5acda41": "Autoriser",
   "b99b41c2bbd45a69": "Bloquer",
-  "50f30c68d9047924": [
-    [
-      "origin"
-    ],
-    " souhaite connaître votre position"
-  ],
-  "d2531b5fc19c58b3": [
-    [
-      "origin"
-    ],
-    " veut voir le texte et les images copiés dans le presse-papiers"
-  ],
+  "50f30c68d9047924": [["origin"], " souhaite connaître votre position"],
+  "d2531b5fc19c58b3": [["origin"], " veut voir le texte et les images copiés dans le presse-papiers"],
   "3dc72d36f773ee32": "Quitter",
   "21da1557b49dac2b": "Rester",
   "91e43e48467582a4": "Quitter cette page ?",
   "024cc23f99870bbd": "Les modifications apportées ne seront peut-être pas enregistrées.",
-  "2605288cfd106cc8": [
-    "Aperçu · ",
-    [
-      "title"
-    ]
-  ],
+  "2605288cfd106cc8": ["Aperçu · ", ["title"]],
   "5fc83e63e028cfed": "Aperçu du navigateur",
   "9a977b37cce7d9ea": "Clé d’accès sans nom",
   "8cfcc2b2943aae3e": "Choisir une clé d’accès",
@@ -219,57 +76,19 @@
   "2a756fa33474e953": "Redémarrer",
   "ff98238d55935e08": "Échec de la recherche de mises à jour",
   "fd5639b545281ae6": "Impossible de rechercher des mises à jour.",
-  "e370358afa225f8f": [
-    "Cette version ",
-    [
-      "build"
-    ],
-    " ne peut pas se mettre à jour seule depuis le canal ",
-    [
-      "saved"
-    ],
-    ". Remettez le canal de mise à jour sur ",
-    [
-      "build"
-    ],
-    ", ou utilisez Consulter à côté de Canal de mise à jour pour relancer le passage à ",
-    [
-      "saved"
-    ],
-    "."
-  ],
+  "e370358afa225f8f": ["Cette version ", ["build"], " ne peut pas se mettre à jour seule depuis le canal ", ["saved"], ". Remettez le canal de mise à jour sur ", ["build"], ", ou utilisez Consulter à côté de Canal de mise à jour pour relancer le passage à ", ["saved"], "."],
   "1f5f812f6dfbddce": "Une erreur inconnue s’est produite. Veuillez réessayer plus tard.",
   "21f3082feec7a4a3": "Mises à jour indisponibles",
   "f50c240922fc42a6": "Les mises à jour automatiques ne sont pas disponibles pour le moment.",
-  "461d2709ee66419a": [
-    "À propos de ",
-    [
-      "appName"
-    ]
-  ],
+  "461d2709ee66419a": ["À propos de ", ["appName"]],
   "7899be6b2ab267c9": "Rechercher des mises à jour...",
   "87111169e6f002e4": "Paramètres...",
   "4a68edd86ac8138e": "Services",
-  "ea5807311cde5ccb": [
-    "Masquer ",
-    [
-      "appName"
-    ]
-  ],
+  "ea5807311cde5ccb": ["Masquer ", ["appName"]],
   "ed6261c81e85b1be": "Masquer les autres",
   "683ee862a8f20cb3": "Tout afficher",
-  "3b81d07d6c446645": [
-    "Quitter ",
-    [
-      "appName"
-    ]
-  ],
-  "e7526290d42a763c": [
-    "Ouvrir ",
-    [
-      "appName"
-    ]
-  ],
+  "3b81d07d6c446645": ["Quitter ", ["appName"]],
+  "e7526290d42a763c": ["Ouvrir ", ["appName"]],
   "0d91c5bf1f88e860": "Fichier",
   "3d4f5cfdfbc1ee83": "Fermer les outils de développement",
   "2fc9e196cf9b50a6": "Fermer la fenêtre",
@@ -309,7 +128,7 @@
   "d0e24bc088b596e9": "Parcourir…",
   "823f1de841139edb": "N’utilisez que du code de confiance.",
   "bcc8af7701664bbc": "Cette interface et ses futures modifications peuvent accéder à vos environnements connectés et exécuter des commandes avec vos droits.",
-  "913be9aaf7c9ef7c": "Utilisation à vos risques et périls. La responsabilité de T3 Tools est limitée.",
+  "d0f0a179963de68c": "Utilisation à vos risques et périls. La responsabilité de Tomé Vardasca est limitée.",
   "5b9857a9cd0e7a6f": "Conditions d’utilisation",
   "da5fddb339325f89": "Guide des interfaces personnalisées",
   "cb27bf7770f47446": "Faire confiance et utiliser",
@@ -331,85 +150,32 @@
   "de180d45ec492970": "Saisissez l’URL racine d’un serveur de développement Tomecode actif sur cet appareil, votre réseau local ou votre tailnet.",
   "2d21f4992f1162b7": "La politique gérée de votre organisation a empêché Tomecode de démarrer. Envoyez les détails ci-dessous à votre administrateur informatique.",
   "1b3bf8f2bf79653e": "Cette version de Tomecode ne prend pas en charge l’historique des migrations de la base de données. Utilisez la version qui a écrit en dernier dans la base ou installez une mise à jour compatible.",
-  "9b25634eacd3e76e": [
-    "Version ",
-    [
-      "version"
-    ],
-    ". Tomecode réessaie en arrière-plan. Journaux : ",
-    [
-      "logDir"
-    ]
-  ],
+  "9b25634eacd3e76e": ["Version ", ["version"], ". Tomecode réessaie en arrière-plan. Journaux : ", ["logDir"]],
   "87b234c4fde0132d": "Tomecode n’a pas pu démarrer",
   "2e4de22cccdc135f": "Tomecode utilisera le backend Windows pour ce lancement et réessaiera WSL au prochain démarrage de l’app.",
   "06160e85c080584f": "Retour au backend Windows pour que Tomecode puisse s’ouvrir. Réactivez le backend WSL depuis Paramètres > Partage et accès une fois la distribution WSL réparée.",
   "9dc51b339518f3d1": "Un autre serveur Tomecode, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `tomecode update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `tomecode service uninstall` puis, si besoin, réinstallez avec `tomecode service install` depuis une CLI à jour. Utilisez `npx t3@latest` si `tomecode` est absent ou obsolète, et passez `--base-dir` avec le home Tome du service à chaque commande. Rouvrez ensuite Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution.",
   "2d32e3467176157f": [
     "Un autre serveur Tomecode, comme le service en arrière-plan, utilise ce répertoire de données, ou un ancien service en arrière-plan est configuré pour lui. Arrêtez ce serveur ou essayez `tomecode update`. Si l’ancien lanceur ne peut pas se mettre à jour, exécutez `tomecode service uninstall` puis, si besoin, réinstallez avec `tomecode service install` depuis une CLI à jour. Utilisez `npx tomecode@latest` si `tomecode` est absent ou obsolète, et passez `",
-    [
-      "flag"
-    ],
+    ["flag"],
     "` à chaque commande. Rouvrez ensuite Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
-  "26a5b0840fe2830f": [
-    "Le service en arrière-plan de Tomecode utilise ce home Tome (PID ",
-    [
-      "pid"
-    ],
-    ", port ",
-    [
-      "port"
-    ],
-    ", version ",
-    [
-      "version"
-    ],
-    "). Arrêtez-le avec `",
-    [
-      "command"
-    ],
-    "`, puis rouvrez Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
-  ],
-  "4a1785265097934e": [
-    "Le service en arrière-plan de Tomecode utilise ce home Tome (PID ",
-    [
-      "pid"
-    ],
-    ", port ",
-    [
-      "port"
-    ],
-    "). Arrêtez-le avec `",
-    [
-      "command"
-    ],
-    "`, puis rouvrez Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
-  ],
+  "26a5b0840fe2830f": ["Le service en arrière-plan de Tomecode utilise ce home Tome (PID ", ["pid"], ", port ", ["port"], ", version ", ["version"], "). Arrêtez-le avec `", ["command"], "`, puis rouvrez Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."],
+  "4a1785265097934e": ["Le service en arrière-plan de Tomecode utilise ce home Tome (PID ", ["pid"], ", port ", ["port"], "). Arrêtez-le avec `", ["command"], "`, puis rouvrez Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."],
   "e1a3e9c6f763b598": [
     "Un autre serveur Tomecode (par exemple `tomecode serve`, ou un serveur démarré via SSH) utilise ce home Tome (PID ",
-    [
-      "pid"
-    ],
+    ["pid"],
     ", port ",
-    [
-      "port"
-    ],
+    ["port"],
     ", version ",
-    [
-      "version"
-    ],
+    ["version"],
     "). Si une app Tomecode sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "3ea6a5e49df25778": [
     "Un autre serveur Tomecode (par exemple `tomecode serve`, ou un serveur démarré via SSH) utilise ce home Tome (PID ",
-    [
-      "pid"
-    ],
+    ["pid"],
     ", port ",
-    [
-      "port"
-    ],
+    ["port"],
     "). Si une app Tomecode sur une autre machine l’a démarré via SSH, cette app le redémarre : supprimez ou déconnectez-y cet environnement SSH, ou quittez cette app. Arrêtez ensuite le serveur et rouvrez Tomecode. Vous pouvez aussi définir un T3CODE_HOME distinct et vous appairer avec le serveur en cours d’exécution."
   ],
   "d24bf29e4b47c4ac": "↑ Faites glisser Tomecode dans la liste ci-dessus",
@@ -419,44 +185,14 @@
   "23846331318e5859": "macOS a empêché Tomecode d’utiliser votre caméra",
   "21bb2e9e314582fc": "Tomecode n’a pas pu enregistrer cette approbation, la page reste donc bloquée. Vérifiez que le disque n’est pas plein et que son dossier de données est accessible en écriture, puis réessayez.",
   "3240d440f4d104a4": "Autorisez Tomecode dans Réglages Système › Confidentialité et sécurité, puis redémarrez Tomecode.",
-  "8dae106beb064985": [
-    "Tomecode ",
-    [
-      "version"
-    ],
-    " est actuellement la version la plus récente."
-  ],
+  "8dae106beb064985": ["Tomecode ", ["version"], " est actuellement la version la plus récente."],
   "e2cf725757348927": "Une nouvelle version de Tomecode est disponible.",
-  "2486b759b032e562": [
-    "Vous utilisez Tomecode ",
-    [
-      "version"
-    ],
-    "."
-  ],
+  "2486b759b032e562": ["Vous utilisez Tomecode ", ["version"], "."],
   "397c05e092d53004": "Une nouvelle version de Tomecode est déjà en cours de téléchargement.",
-  "e84f884cffba99a5": [
-    "Tomecode ",
-    [
-      "version"
-    ],
-    " est déjà en cours de téléchargement."
-  ],
+  "e84f884cffba99a5": ["Tomecode ", ["version"], " est déjà en cours de téléchargement."],
   "be39d9f8eec77817": "Une nouvelle version de Tomecode est prête à être installée.",
-  "30aa23c46c5bd5a8": [
-    "Tomecode ",
-    [
-      "version"
-    ],
-    " est prêt à être installé."
-  ],
+  "30aa23c46c5bd5a8": ["Tomecode ", ["version"], " est prêt à être installé."],
   "f383cb7c84ad1a75": "Tomecode va redémarrer pour l’installer. Les tâches en cours seront interrompues.",
   "8b5cd076abe9f503": "Tomecode chargera cette interface au démarrage. Revenez à l’originale via Affichage.",
-  "92cd53cc93161fc2": [
-    "Tomecode ",
-    [
-      "version"
-    ],
-    " est disponible."
-  ]
+  "92cd53cc93161fc2": ["Tomecode ", ["version"], " est disponible."]
 }

@@ -15,6 +15,7 @@ import { openDevFrontend, type ProxySource } from "../electron/FrontendServer.ts
 import { m } from "../i18n/messages.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
+import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 
 type Selection = DesktopAppSettings.CustomFrontend;
 type FrontendInput = { readonly server: string } | { readonly directory: string };
@@ -37,6 +38,7 @@ export class DesktopCustomFrontend extends Context.Service<
 const make = Effect.gen(function* () {
   const fileSystem = yield* FileSystem.FileSystem;
   const path = yield* Path.Path;
+  const environment = yield* DesktopEnvironment.DesktopEnvironment;
   const settings = yield* DesktopAppSettings.DesktopAppSettings;
   const dialog = yield* ElectronDialog.ElectronDialog;
   const window = yield* DesktopWindow.DesktopWindow;
@@ -110,6 +112,8 @@ const make = Effect.gen(function* () {
   type Opened = NonNullable<Effect.Success<ReturnType<typeof open>>>;
   // Untraced: both branches are traced operations of their own.
   const open = Effect.fnUntraced(function* (input: FrontendInput | Selection) {
+    // Another frontend would hold every desktop privilege, so only source builds may load one.
+    if (environment.isPackaged) return undefined;
     return "server" in input
       ? yield* openDevFrontend(input)
       : yield* openDirectory(input.directory);

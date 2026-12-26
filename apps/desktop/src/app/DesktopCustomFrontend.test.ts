@@ -14,6 +14,7 @@ import * as ElectronDialog from "../electron/ElectronDialog.ts";
 import * as DesktopAppSettings from "../settings/DesktopAppSettings.ts";
 import * as DesktopWindow from "../window/DesktopWindow.ts";
 import * as DesktopCustomFrontend from "./DesktopCustomFrontend.ts";
+import * as DesktopEnvironment from "./DesktopEnvironment.ts";
 
 const unused = Effect.die("unused");
 
@@ -49,6 +50,9 @@ describe("DesktopCustomFrontend", () => {
                 options?.recursive ? Stream.fromQueue(events) : Stream.never,
             }),
             DesktopAppSettings.layerTest(),
+            Layer.succeed(DesktopEnvironment.DesktopEnvironment, {
+              isPackaged: false,
+            } as DesktopEnvironment.DesktopEnvironment["Service"]),
             Layer.succeed(ElectronDialog.ElectronDialog, {
               pickFolder: () => unused,
               pickFiles: () => unused,
