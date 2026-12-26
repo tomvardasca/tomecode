@@ -10,6 +10,10 @@ Tome Connect links your host to your other devices without router port-forwardin
 - **CLI / headless host**: Run `tomecode up` (or `tomecode connect` / `tomecode up --connect --lan --yes` for non-interactive scripts) and complete the printed sign-in link on any device. Check status with `tomecode status [--json]`.
 - **Other devices**: Sign in to the same Tome Connect account. Every environment on the account is added and connects by itself. To leave one out on a device, switch it off or remove it in **Settings → Environments**. A removed environment stays removed on that device until you add it again or sign out.
 
+On Linux, **Keep running in tray** needs a desktop with a system tray. Without one, closing the window quits Tomecode.
+
+While Tomecode is hidden in the tray, it can still notify you when a thread finishes or needs you. If notifications are off, choose **Turn on notifications** next to the setting.
+
 ### Add a machine without signing in on it
 
 On the machine you want to add, run this command with a verified email address on your Tome account. Check the address carefully. Whoever owns it can approve the request and control this machine.

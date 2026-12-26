@@ -43,7 +43,7 @@ Use simulators/emulators on another macOS or Linux machine (e.g., a Mac build ho
 
 > Note: Remote simulators cannot reach `localhost` dev servers (like Metro) on your main host without port forwarding or a reachable network address.
 
-## Simlock hosts (alpha)
+## Simlock hosts
 
 Connect to a [Simlock](https://incubator.callstack.com/simlock/) device pool (requires Simlock 0.9.0 or later with `capabilities.stream.enabled` and `capabilities.input.enabled`):
 
