@@ -9,7 +9,6 @@ import { formatDateTimeTimestamp } from "../../timestampFormat";
 import type { AuthClientMetadata, ServerAuthPolicy } from "@t3tools/contracts/auth";
 import type {
   DesktopBridge,
-  DesktopServerExposureState,
   DesktopSshEnvironmentTarget,
   DesktopUpdateState,
   DesktopWslState,
@@ -22,14 +21,6 @@ import {
 } from "../desktopUpdate.logic";
 
 type WslEnableBridge = Pick<DesktopBridge, "setWslBackendEnabled" | "setWslDistro" | "setWslOnly">;
-
-/** Desktop skips Tailscale probing until network/Serve is enabled to avoid macOS prompts; a missing
- * endpoint then means unchecked, not unavailable. */
-export function isTailscaleDetectionSkipped(
-  state: Pick<DesktopServerExposureState, "mode" | "tailscaleServeEnabled"> | null,
-): boolean {
-  return state !== null && state.mode !== "network-accessible" && !state.tailscaleServeEnabled;
-}
 
 export function resolveTailscaleServeBaseUrl(
   endpoint: Pick<AdvertisedEndpoint, "httpBaseUrl"> | null,
