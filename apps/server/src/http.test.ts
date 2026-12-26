@@ -226,7 +226,15 @@ describe("browser API CORS", () => {
           headers: { host: "127.0.0.1:3773", origin: "https://evil.example" },
         }),
       );
-      expect(foreign.headers.get("access-control-allow-origin")).toBeNull();
+      expect(foreign.headers.get("access-control-allow-origin")).toBe("t3code://app");
+
+      const originless = await handler(
+        new Request("https://backend.example/api/environment", {
+          method: "OPTIONS",
+          headers: { host: "127.0.0.1:3773", "access-control-request-method": "GET" },
+        }),
+      );
+      expect(originless.headers.get("access-control-allow-origin")).toBe("t3code://app");
 
       const statusFor = async (host: string) =>
         (await handler(new Request("http://server/api/environment", { headers: { host } }))).status;
@@ -267,7 +275,7 @@ describe("browser API CORS", () => {
       const originless = await handler(
         new Request("https://dev.example/api/environment", { method: "GET" }),
       );
-      expect(originless.headers.get("access-control-allow-origin")).toBeNull();
+      expect(originless.headers.get("access-control-allow-origin")).toBe("t3code-dev://app");
       expect(originless.headers.get("access-control-allow-credentials")).toBeNull();
       expect(originless.headers.get("vary")).toBe("Accept-Encoding, Origin");
 
@@ -275,7 +283,9 @@ describe("browser API CORS", () => {
         new Request("https://dev.example/api/environment", { method: "OPTIONS" }),
       );
       expect(originlessPreflight.status).toBe(204);
-      expect(originlessPreflight.headers.get("access-control-allow-origin")).toBeNull();
+      expect(originlessPreflight.headers.get("access-control-allow-origin")).toBe(
+        "t3code-dev://app",
+      );
       expect(originlessPreflight.headers.get("vary")).toBe("Origin");
 
       const allowed = await handler(

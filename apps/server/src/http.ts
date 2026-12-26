@@ -649,11 +649,10 @@ export const layerBrowserApiCors = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig;
     const devOrigin = config.devUrl?.origin;
-    // Credentialed dev requests need explicit Vite/Electron origins; originless desktop/native
-    // requests and packaged servers use the non-credentialed wildcard.
-    const wildcardCors = HttpMiddleware.cors({
-      // Only the app's own window may read responses; any other web page is refused.
-      allowedOrigins: DESKTOP_RENDERER_ORIGINS,
+    // The desktop shell strips Origin from its window's requests, so the answer always names the
+    // app's own origin. Any other web page sees an origin that is not its own and is refused.
+    const desktopCors = HttpMiddleware.cors({
+      allowedOrigins: [devOrigin ? "t3code-dev://app" : "t3code://app"],
       allowedMethods: browserApiCorsAllowedMethods,
       allowedHeaders: browserApiCorsAllowedHeaders,
       exposedHeaders: browserApiCorsExposedHeaders,
@@ -671,7 +670,7 @@ export const layerBrowserApiCors = Layer.unwrap(
       : undefined;
     return HttpRouter.middleware(
       (httpEffect) => {
-        const withWildcardCors = wildcardCors(httpEffect);
+        const withDesktopCors = desktopCors(httpEffect);
         const withDevCors = devCors ? devCors(httpEffect) : undefined;
         return Effect.flatMap(HttpServerRequest.HttpServerRequest, (request) => {
           // A web page that points its own domain at 127.0.0.1 still sends that domain as Host.
@@ -680,14 +679,14 @@ export const layerBrowserApiCors = Layer.unwrap(
           }
           const path = request.url.split("?", 1)[0];
           if (path === MCP_HTTP_PATH || path?.startsWith(`${MCP_HTTP_PATH}/up/`)) return httpEffect;
-          if (!withDevCors) return withWildcardCors;
+          if (!withDevCors) return withDesktopCors;
           if (request.headers.origin !== undefined) return withDevCors;
           if (request.method === "OPTIONS") {
-            return Effect.map(withWildcardCors, withVaryOrigin);
+            return Effect.map(withDesktopCors, withVaryOrigin);
           }
           return HttpEffect.appendPreResponseHandler((_request, response) =>
             Effect.succeed(withVaryOrigin(response)),
-          ).pipe(Effect.andThen(withWildcardCors));
+          ).pipe(Effect.andThen(withDesktopCors));
         });
       },
       { global: true },
