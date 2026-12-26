@@ -639,6 +639,12 @@ function withVaryOrigin(
   );
 }
 
+const isLoopbackHost = (host: string | undefined): boolean => {
+  if (host === undefined) return false;
+  const url = URL.parse(`http://${host}`);
+  return url !== null && LOOPBACK_HOSTNAMES.has(url.hostname.replace(/^\[|\]$/g, ""));
+};
+
 export const layerBrowserApiCors = Layer.unwrap(
   Effect.gen(function* () {
     const config = yield* ServerConfig.ServerConfig;
@@ -668,6 +674,10 @@ export const layerBrowserApiCors = Layer.unwrap(
         const withWildcardCors = wildcardCors(httpEffect);
         const withDevCors = devCors ? devCors(httpEffect) : undefined;
         return Effect.flatMap(HttpServerRequest.HttpServerRequest, (request) => {
+          // A web page that points its own domain at 127.0.0.1 still sends that domain as Host.
+          if (devCors === undefined && !isLoopbackHost(request.headers.host)) {
+            return Effect.succeed(HttpServerResponse.empty({ status: 403 }));
+          }
           const path = request.url.split("?", 1)[0];
           if (path === MCP_HTTP_PATH || path?.startsWith(`${MCP_HTTP_PATH}/up/`)) return httpEffect;
           if (!withDevCors) return withWildcardCors;

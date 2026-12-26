@@ -180,6 +180,7 @@ describe("browser API CORS", () => {
         new Request("https://backend.example/api/environment", {
           method: "OPTIONS",
           headers: {
+            host: "127.0.0.1:3773",
             origin: "t3code://app",
             "access-control-request-method": "GET",
             "access-control-request-headers": [
@@ -209,7 +210,7 @@ describe("browser API CORS", () => {
       const getResponse = await handler(
         new Request("https://backend.example/api/environment", {
           method: "GET",
-          headers: { origin: "t3code://app" },
+          headers: { host: "127.0.0.1:3773", origin: "t3code://app" },
         }),
       );
       const exposedHeaders = getResponse.headers
@@ -222,10 +223,17 @@ describe("browser API CORS", () => {
       const foreign = await handler(
         new Request("https://backend.example/api/environment", {
           method: "GET",
-          headers: { origin: "https://evil.example" },
+          headers: { host: "127.0.0.1:3773", origin: "https://evil.example" },
         }),
       );
       expect(foreign.headers.get("access-control-allow-origin")).toBeNull();
+
+      const statusFor = async (host: string) =>
+        (await handler(new Request("http://server/api/environment", { headers: { host } }))).status;
+      expect(await statusFor("evil.example:3773")).toBe(403);
+      expect(await statusFor("127.0.0.1.evil.example")).toBe(403);
+      expect(await statusFor("localhost:3773")).toBe(204);
+      expect(await statusFor("[::1]:3773")).toBe(204);
     } finally {
       await dispose();
     }
